@@ -1152,6 +1152,29 @@ export default function AdminTargetsPage() {
                     </button>
                   ))}
                 </div>
+
+                {targetForm.periodType === "WEEKLY" &&
+                  Number(targetForm.targetAmount) > 0 && (
+                    <div className="mt-2 px-3 py-2 rounded-xl bg-orange-50/70 border border-orange-200/80 text-[11px] font-semibold text-orange-900 flex items-center justify-between gap-2">
+                      <span>Auto-sets Daily &amp; Monthly:</span>
+                      <span className="font-black">
+                        ₹
+                        {Math.round(
+                          Number(targetForm.targetAmount) / 7,
+                        ).toLocaleString("en-IN")}
+                        /day · ₹
+                        {Math.round(
+                          (Number(targetForm.targetAmount) / 7) *
+                            new Date(
+                              Number(selectedDate.split("-")[0]),
+                              Number(selectedDate.split("-")[1]),
+                              0,
+                            ).getDate(),
+                        ).toLocaleString("en-IN")}
+                        /month
+                      </span>
+                    </div>
+                  )}
               </div>
 
               {/* Incentive Amount on Target Achievement */}
