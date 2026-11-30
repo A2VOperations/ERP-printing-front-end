@@ -1722,7 +1722,7 @@ export default function AlertCenterDrawer({ isOpen, onClose, onCountUpdated }) {
                           All Clear &amp; Up to Date
                         </h3>
                         <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed mt-1">
-                          No operational exceptions matching your current filters. Great job keeping your accounts, quotes, and workflow pipelines on track!
+                          No alerts match your current filters.
                         </p>
                       </div>
                       <div className="px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] text-slate-600 font-medium flex items-center gap-2">
@@ -1872,7 +1872,7 @@ export default function AlertCenterDrawer({ isOpen, onClose, onCountUpdated }) {
                       Email Notifications
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5 leading-normal">
-                      Opt in to receive email notifications when new operational exceptions occur.
+                      Get email notifications when new alerts occur.
                     </p>
                   </div>
                 </div>
@@ -4210,7 +4210,7 @@ export default function AlertCenterDrawer({ isOpen, onClose, onCountUpdated }) {
             <div className="p-4 border-t border-slate-200 bg-white flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2 text-xs text-slate-600 font-medium">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>Enterprise CRM Real-time Sync</span>
+                <span>Live CRM Sync</span>
               </div>
               <button
                 onClick={() => setActiveTab("preferences")}

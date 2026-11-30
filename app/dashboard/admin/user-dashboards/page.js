@@ -649,7 +649,7 @@ export default function AdminUserDashboardsPage() {
               <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-2 border border-indigo-400/20">
                   <Shield className="w-3.5 h-3.5" />
-                  Administrator Command Center
+                  Admin View
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-3">
                   All Users&apos; Dashboards
@@ -658,9 +658,8 @@ export default function AdminUserDashboardsPage() {
                   </span>
                 </h1>
                 <p className="text-slate-300 text-xs sm:text-sm mt-1 max-w-2xl">
-                  Inspect real-time individual sales pipelines, target quotas,
-                  scheduled follow-ups, and daily activities across your entire
-                  team.
+                  View individual sales pipelines, targets, follow-ups, and
+                  daily activity across your team.
                 </p>
               </div>
 

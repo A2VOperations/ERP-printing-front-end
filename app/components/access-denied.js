@@ -48,7 +48,7 @@ export default function AccessDeniedView({ pathname, role, rule }) {
                 Access Denied — 403 Forbidden
               </h1>
               <p className="text-sm text-slate-500 font-medium">
-                You do not have authorization to view this enterprise section.
+                You don&apos;t have permission to view this section.
               </p>
             </div>
 
@@ -76,10 +76,8 @@ export default function AccessDeniedView({ pathname, role, rule }) {
 
             {/* Explanation */}
             <p className="text-xs text-slate-500 leading-relaxed">
-              Direct URL entry to restricted management, administrative, or
-              departmental workspaces is blocked by enterprise role-based access
-              control (RBAC). If you believe you should have access to this
-              resource, please contact your organization administrator.
+              Access to this page is restricted by your role permissions.
+              Contact your administrator if you think you should have access.
             </p>
 
             {/* Action Buttons */}

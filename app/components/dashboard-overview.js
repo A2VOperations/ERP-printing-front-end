@@ -744,7 +744,7 @@ export default function DashboardOverview({
               </span>
             </div>
             <p className="text-[11px] text-slate-400 font-medium mt-0.5">
-              Real-time revenue performance & quarterly growth
+              Revenue performance and quarterly growth
             </p>
           </div>
 
@@ -1053,11 +1053,10 @@ export default function DashboardOverview({
               ) : (
                 <div className="text-center py-10 flex flex-col items-center justify-center">
                   <span className="text-sm font-bold text-slate-700">
-                    No Backend Leads Found
+                    No leads found
                   </span>
                   <p className="text-xs text-slate-400 font-medium mt-1">
-                    Start by adding your first lead to generate dynamic calling
-                    analytics.
+                    Add your first lead to see calling analytics.
                   </p>
                   <button
                     onClick={() => setActiveTab("leads")}

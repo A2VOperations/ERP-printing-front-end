@@ -282,7 +282,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = null } =
           >
             <button
               type="button"
-              title={collapsed ? "Expand sidebar" : "A2V Prints Enterprise CRM"}
+              title={collapsed ? "Expand sidebar" : "A2V Prints CRM"}
               onClick={() => {
                 setCollapsed((prev) => {
                   const next = !prev;

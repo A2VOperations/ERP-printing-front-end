@@ -1783,7 +1783,7 @@ export default function AdminOverviewPage() {
                       <div className="py-16 text-center text-slate-400">
                         <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-slate-300 stroke-1" />
                         <p className="text-xs font-semibold text-slate-600">No events found in this category.</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">Real-time interactions will appear here automatically.</p>
+                        <p className="text-[11px] text-slate-400 mt-0.5">New interactions will appear here.</p>
                       </div>
                     ) : (
                       filteredSystemEvents.map((act) => (
