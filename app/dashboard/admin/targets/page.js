@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import Sidebar from "@/app/components/sidebar";
 import Navbar from "@/app/components/navbar";
 import { api } from "@/lib/api";
@@ -9,7 +8,6 @@ import {
   TrendingUp,
   Users,
   CheckCircle2,
-  Plus,
   RefreshCw,
   Edit2,
   Trash2,
@@ -21,6 +19,7 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
+  Award,
 } from "lucide-react";
 
 const getTodayDateString = () => {
@@ -31,8 +30,68 @@ const getTodayDateString = () => {
   return `${year}-${month}-${day}`;
 };
 
+const formatDateYMD = (d) => {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const getPeriodBounds = (periodType, dateStr) => {
+  const parts = (dateStr || getTodayDateString()).split("-");
+  const ref = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+
+  if (periodType === "WEEKLY") {
+    const day = ref.getDay();
+    const diff = ref.getDate() - day + (day === 0 ? -6 : 1);
+    const start = new Date(ref.getFullYear(), ref.getMonth(), diff, 0, 0, 0, 0);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    end.setHours(23, 59, 59, 999);
+    const startLabel = start.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    const endLabel = end.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    return {
+      pStart: start.toISOString(),
+      pEnd: end.toISOString(),
+      displayLabel: `${startLabel} - ${endLabel}`,
+      periodLabel: "Weekly",
+      unitSuffix: "/ week",
+    };
+  }
+
+  if (periodType === "MONTHLY") {
+    const start = new Date(ref.getFullYear(), ref.getMonth(), 1, 0, 0, 0, 0);
+    const end = new Date(ref.getFullYear(), ref.getMonth() + 1, 0, 23, 59, 59, 999);
+    const monthLabel = start.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    return {
+      pStart: start.toISOString(),
+      pEnd: end.toISOString(),
+      displayLabel: monthLabel,
+      periodLabel: "Monthly",
+      unitSuffix: "/ month",
+    };
+  }
+
+  // DAILY
+  const start = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate(), 0, 0, 0, 0);
+  const end = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate(), 23, 59, 59, 999);
+  const isToday = formatDateYMD(ref) === getTodayDateString();
+  const dateLabel = start.toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return {
+    pStart: start.toISOString(),
+    pEnd: end.toISOString(),
+    displayLabel: isToday ? `Today (${dateLabel})` : dateLabel,
+    periodLabel: "Daily",
+    unitSuffix: "/ day",
+  };
+};
+
 export default function AdminTargetsPage() {
-  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [targetsData, setTargetsData] = useState([]);
@@ -40,18 +99,20 @@ export default function AdminTargetsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("ALL"); // ALL, SET, NOT_SET
 
-  // Active Target Date (Daily Target System)
+  // Active Target Period & Reference Date
+  const [periodType, setPeriodType] = useState("DAILY"); // DAILY, WEEKLY, MONTHLY
   const [selectedDate, setSelectedDate] = useState(getTodayDateString);
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
-  const [modalMode, setModalMode] = useState("CREATE"); // CREATE, EDIT, BATCH
+  const [modalMode, setModalMode] = useState("BATCH"); // BATCH, CREATE, EDIT
   const [selectedUser, setSelectedUser] = useState(null);
   const [targetForm, setTargetForm] = useState({
-    userId: "",
-    targetAmount: 10000,
-    targetOrdersCount: 2,
+    applyToAll: true,
+    userId: "ALL",
     periodType: "DAILY",
+    targetAmount: 10000,
+    incentiveAmount: 1000,
     notes: "",
   });
 
@@ -62,50 +123,48 @@ export default function AdminTargetsPage() {
     setTimeout(() => setNotification(null), 4000);
   };
 
-  // Date Navigation Helpers
-  const handlePrevDay = () => {
+  const periodInfo = useMemo(
+    () => getPeriodBounds(periodType, selectedDate),
+    [periodType, selectedDate],
+  );
+
+  // Period Navigation Helpers
+  const handlePrevPeriod = () => {
     const parts = selectedDate.split("-");
     const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    d.setDate(d.getDate() - 1);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    setSelectedDate(`${year}-${month}-${day}`);
+    if (periodType === "MONTHLY") {
+      d.setMonth(d.getMonth() - 1);
+    } else if (periodType === "WEEKLY") {
+      d.setDate(d.getDate() - 7);
+    } else {
+      d.setDate(d.getDate() - 1);
+    }
+    setSelectedDate(formatDateYMD(d));
   };
 
-  const handleNextDay = () => {
+  const handleNextPeriod = () => {
     const parts = selectedDate.split("-");
     const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    d.setDate(d.getDate() + 1);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    setSelectedDate(`${year}-${month}-${day}`);
+    if (periodType === "MONTHLY") {
+      d.setMonth(d.getMonth() + 1);
+    } else if (periodType === "WEEKLY") {
+      d.setDate(d.getDate() + 7);
+    } else {
+      d.setDate(d.getDate() + 1);
+    }
+    setSelectedDate(formatDateYMD(d));
   };
 
-  const handleToday = () => {
+  const handleCurrentPeriod = () => {
     setSelectedDate(getTodayDateString());
   };
-
-  const formattedDateDisplay = useMemo(() => {
-    if (!selectedDate) return "";
-    const parts = selectedDate.split("-");
-    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    const isToday = selectedDate === getTodayDateString();
-    const dateStr = d.toLocaleDateString("en-IN", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-    return isToday ? `Today (${dateStr})` : dateStr;
-  }, [selectedDate]);
 
   const loadTargets = useCallback(async () => {
     try {
       setLoading(true);
+      const { pStart, pEnd } = getPeriodBounds(periodType, selectedDate);
       const res = await api.get(
-        `/targets?date=${selectedDate}&periodType=DAILY`,
+        `/targets?date=${selectedDate}&periodType=${periodType}&periodStart=${encodeURIComponent(pStart)}&periodEnd=${encodeURIComponent(pEnd)}`,
       );
       if (res && res.data) {
         const rawList = res.data.targets || [];
@@ -133,11 +192,11 @@ export default function AdminTargetsPage() {
       }
     } catch (err) {
       console.error("Failed to load targets:", err);
-      showNotification("Failed to load daily sales targets", "error");
+      showNotification("Failed to load sales targets", "error");
     } finally {
       setLoading(false);
     }
-  }, [selectedDate]);
+  }, [selectedDate, periodType]);
 
   const loadUsers = useCallback(async () => {
     try {
@@ -175,8 +234,15 @@ export default function AdminTargetsPage() {
   }, []);
 
   useEffect(() => {
-    loadTargets();
-    loadUsers();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      loadTargets();
+      loadUsers();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadTargets, loadUsers]);
 
   // Summary Metrics
@@ -191,14 +257,17 @@ export default function AdminTargetsPage() {
       (sum, t) => sum + (t.achievedRupees || 0),
       0,
     );
-    const totalOrdersWon = targetsData.reduce(
-      (sum, t) => sum + (t.ordersWonCount || 0),
+    const totalIncentivePool = targetsData.reduce(
+      (sum, t) => sum + (t.incentiveRupees || 0),
       0,
     );
-    const totalTargetOrders = targetsData.reduce(
-      (sum, t) => sum + (t.targetOrdersCount || 0),
+    const totalEarnedIncentive = targetsData.reduce(
+      (sum, t) => sum + (t.earnedIncentiveRupees || 0),
       0,
     );
+    const achievedRepsCount = targetsData.filter(
+      (t) => t.hasTarget && t.isAchieved,
+    ).length;
     const progressPercent =
       totalTarget > 0 ? ((totalAchieved / totalTarget) * 100).toFixed(1) : 0;
 
@@ -207,8 +276,9 @@ export default function AdminTargetsPage() {
       repsWithTarget,
       totalTarget,
       totalAchieved,
-      totalOrdersWon,
-      totalTargetOrders,
+      totalIncentivePool,
+      totalEarnedIncentive,
+      achievedRepsCount,
       progressPercent,
     };
   }, [targetsData]);
@@ -234,41 +304,44 @@ export default function AdminTargetsPage() {
     setModalMode(item.hasTarget ? "EDIT" : "CREATE");
     setSelectedUser(item.user);
     setTargetForm({
+      applyToAll: false,
       userId: item.user._id,
-      targetAmount: item.targetRupees > 0 ? item.targetRupees : 10000,
-      targetOrdersCount:
-        item.targetOrdersCount > 0 ? item.targetOrdersCount : 2,
-      periodType: "DAILY",
+      periodType,
+      targetAmount:
+        item.targetRupees > 0
+          ? item.targetRupees
+          : periodType === "MONTHLY"
+            ? 250000
+            : periodType === "WEEKLY"
+              ? 60000
+              : 10000,
+      incentiveAmount: item.incentiveRupees > 0 ? item.incentiveRupees : 1000,
       notes: item.notes || "",
     });
     setShowModal(true);
   };
 
-  // Open Create Modal from Top Button
-  const handleOpenCreate = () => {
-    setModalMode("CREATE");
-    setSelectedUser(null);
-    const firstRepWithoutTarget =
-      targetsData.find((t) => !t.hasTarget)?.user || usersList[0];
-    setTargetForm({
-      userId: firstRepWithoutTarget?._id || "",
-      targetAmount: 10000,
-      targetOrdersCount: 2,
-      periodType: "DAILY",
-      notes: "",
-    });
-    setShowModal(true);
-  };
-
-  // Open Batch Modal
-  const handleOpenBatch = () => {
+  // Open Set Target for All Modal
+  const handleOpenSetAll = () => {
     setModalMode("BATCH");
+    setSelectedUser(null);
     setTargetForm({
+      applyToAll: true,
       userId: "ALL",
-      targetAmount: 10000,
-      targetOrdersCount: 2,
-      periodType: "DAILY",
-      notes: `Standard daily quota for ${formattedDateDisplay}`,
+      periodType,
+      targetAmount:
+        periodType === "MONTHLY"
+          ? 250000
+          : periodType === "WEEKLY"
+            ? 60000
+            : 10000,
+      incentiveAmount:
+        periodType === "MONTHLY"
+          ? 5000
+          : periodType === "WEEKLY"
+            ? 2000
+            : 1000,
+      notes: "",
     });
     setShowModal(true);
   };
@@ -278,29 +351,25 @@ export default function AdminTargetsPage() {
     e.preventDefault();
     try {
       setSaving(true);
-      const parts = selectedDate.split("-");
-      const year = Number(parts[0]);
-      const month = Number(parts[1]) - 1;
-      const day = Number(parts[2]);
+      const modalPeriod = targetForm.periodType || periodType;
+      const { pStart, pEnd, displayLabel, periodLabel } = getPeriodBounds(
+        modalPeriod,
+        selectedDate,
+      );
 
-      const pStart = new Date(year, month, day, 0, 0, 0, 0).toISOString();
-      const pEnd = new Date(year, month, day, 23, 59, 59, 999).toISOString();
-
-      if (modalMode === "BATCH") {
-        // Apply to all sales reps for this day
-        for (const rep of usersList) {
-          await api.post("/targets", {
-            userId: rep._id,
-            targetAmount: Number(targetForm.targetAmount),
-            targetOrdersCount: Number(targetForm.targetOrdersCount),
-            periodType: "DAILY",
-            periodStart: pStart,
-            periodEnd: pEnd,
-            notes: targetForm.notes,
-          });
-        }
+      if (targetForm.applyToAll || targetForm.userId === "ALL") {
+        await api.post("/targets", {
+          applyToAll: true,
+          userId: "ALL",
+          targetAmount: Number(targetForm.targetAmount),
+          incentiveAmount: Number(targetForm.incentiveAmount || 0),
+          periodType: modalPeriod,
+          periodStart: pStart,
+          periodEnd: pEnd,
+          notes: targetForm.notes,
+        });
         showNotification(
-          `Applied daily targets to all ${usersList.length} sales representatives for ${formattedDateDisplay}!`,
+          `Applied ${periodLabel.toLowerCase()} target & incentive to all ${usersList.length} sales persons (${displayLabel})!`,
         );
       } else {
         if (!targetForm.userId) {
@@ -311,23 +380,27 @@ export default function AdminTargetsPage() {
         await api.post("/targets", {
           userId: targetForm.userId,
           targetAmount: Number(targetForm.targetAmount),
-          targetOrdersCount: Number(targetForm.targetOrdersCount),
-          periodType: "DAILY",
+          incentiveAmount: Number(targetForm.incentiveAmount || 0),
+          periodType: modalPeriod,
           periodStart: pStart,
           periodEnd: pEnd,
           notes: targetForm.notes,
         });
 
         showNotification(
-          `Daily target configured for ${selectedUser?.name || "Representative"} on ${formattedDateDisplay}!`,
+          `${periodLabel} target configured for ${selectedUser?.name || "Representative"} (${displayLabel})!`,
         );
       }
 
+      if (modalPeriod !== periodType) {
+        setPeriodType(modalPeriod);
+      } else {
+        loadTargets();
+      }
       setShowModal(false);
-      loadTargets();
     } catch (err) {
       console.error("Failed to save target:", err);
-      showNotification(err.message || "Failed to save daily sales target", "error");
+      showNotification(err.message || "Failed to save sales target", "error");
     } finally {
       setSaving(false);
     }
@@ -338,20 +411,27 @@ export default function AdminTargetsPage() {
     if (!item.targetId) return;
     if (
       !window.confirm(
-        `Are you sure you want to remove the daily target for ${item.user.name}?`,
+        `Are you sure you want to remove the ${periodInfo.periodLabel.toLowerCase()} target for ${item.user.name}?`,
       )
     )
       return;
 
     try {
       await api.delete(`/targets/${item.targetId}`);
-      showNotification(`Daily target removed for ${item.user.name}`);
+      showNotification(
+        `${periodInfo.periodLabel} target removed for ${item.user.name}`,
+      );
       loadTargets();
     } catch (err) {
       console.error("Failed to delete target:", err);
-      showNotification("Failed to remove daily target", "error");
+      showNotification("Failed to remove sales target", "error");
     }
   };
+
+  const modalPeriodInfo = useMemo(
+    () => getPeriodBounds(targetForm.periodType || periodType, selectedDate),
+    [targetForm.periodType, periodType, selectedDate],
+  );
 
   return (
     <div className="flex bg-[#F8FAFC] min-h-screen text-slate-800 font-sans antialiased">
@@ -381,51 +461,77 @@ export default function AdminTargetsPage() {
           )}
 
           {/* Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-md bg-orange-100 text-orange-700 flex items-center justify-center font-bold shadow-xs">
-                  <Target className="w-5 h-5" />
-                </div>
-                <div>
-                  <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                    Daily Sales Targets &amp; Quotas
-                  </h1>
-                  <p className="text-xs text-slate-500 font-medium">
-                    Configure daily targets (per day) for sales representatives, track closed
-                    sales won today, and govern real-time daily quota achievements.
-                  </p>
-                </div>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center font-bold shadow-xs shrink-0">
+                <Target className="w-5 h-5" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+                  Sales Targets &amp; Incentives
+                </h1>
+                <p className="text-xs text-slate-500 font-medium">
+                  Set Daily, Weekly, or Monthly sales targets for all sales
+                  persons and reward target achievement with incentives.
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5 flex-wrap">
-              {/* Daily Date Selector */}
+              {/* Period Type Switcher: Daily / Weekly / Monthly */}
+              <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-xs text-xs font-bold">
+                {[
+                  { id: "DAILY", label: "Daily" },
+                  { id: "WEEKLY", label: "Weekly" },
+                  { id: "MONTHLY", label: "Monthly" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setPeriodType(tab.id)}
+                    className={`px-3 py-1.5 rounded-lg transition-all ${
+                      periodType === tab.id
+                        ? "bg-[#F95721] text-white shadow-xs"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Period Date Selector */}
               <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
                 <button
                   type="button"
-                  onClick={handlePrevDay}
+                  onClick={handlePrevPeriod}
                   className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-                  title="Previous Day"
+                  title={`Previous ${periodInfo.periodLabel}`}
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
                 <div className="flex items-center gap-1.5 px-2">
                   <Calendar className="w-3.5 h-3.5 text-[#F95721]" />
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
-                  />
+                  {periodType === "DAILY" ? (
+                    <input
+                      type="date"
+                      value={selectedDate}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
+                    />
+                  ) : (
+                    <span className="text-xs font-bold text-slate-800 whitespace-nowrap px-1">
+                      {periodInfo.displayLabel}
+                    </span>
+                  )}
                 </div>
 
                 <button
                   type="button"
-                  onClick={handleNextDay}
+                  onClick={handleNextPeriod}
                   className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-                  title="Next Day"
+                  title={`Next ${periodInfo.periodLabel}`}
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -433,10 +539,10 @@ export default function AdminTargetsPage() {
                 {selectedDate !== getTodayDateString() && (
                   <button
                     type="button"
-                    onClick={handleToday}
+                    onClick={handleCurrentPeriod}
                     className="ml-1 px-2 py-1 rounded-lg bg-orange-50 text-[#F95721] text-[10px] font-black hover:bg-orange-100 transition-colors"
                   >
-                    Today
+                    Current
                   </button>
                 )}
               </div>
@@ -453,19 +559,11 @@ export default function AdminTargetsPage() {
               </button>
 
               <button
-                onClick={handleOpenBatch}
-                className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all flex items-center gap-1.5"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-                Batch Set All
-              </button>
-
-              <button
-                onClick={handleOpenCreate}
+                onClick={handleOpenSetAll}
                 className="px-4 py-2 rounded-xl bg-[#F95721] hover:bg-[#e84915] text-white text-xs font-bold shadow-md shadow-orange-500/20 transition-all flex items-center gap-1.5"
               >
-                <Plus className="w-4 h-4" />
-                Set Daily Target
+                <Sparkles className="w-3.5 h-3.5" />
+                Set Target for All
               </button>
             </div>
           </div>
@@ -475,7 +573,7 @@ export default function AdminTargetsPage() {
             {/* Total Team Target */}
             <div className="bg-white p-5 rounded-md border border-slate-200 shadow-xs space-y-1">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                Team Daily Target
+                Team {periodInfo.periodLabel} Target
               </span>
               <div className="flex items-center justify-between">
                 <span className="text-xl font-black text-slate-900">
@@ -483,21 +581,23 @@ export default function AdminTargetsPage() {
                   {summary.totalTarget.toLocaleString("en-IN", {
                     maximumFractionDigits: 0,
                   })}
-                  <span className="text-xs font-normal text-slate-400 ml-1">/day</span>
+                  <span className="text-xs font-normal text-slate-400 ml-1">
+                    {periodInfo.unitSuffix}
+                  </span>
                 </span>
                 <div className="w-8 h-8 rounded-xl bg-orange-50 text-[#F95721] flex items-center justify-center font-bold text-xs">
                   <Target className="w-4 h-4" />
                 </div>
               </div>
               <span className="text-[11px] text-slate-500 block">
-                Daily goal for {formattedDateDisplay}
+                {periodInfo.displayLabel}
               </span>
             </div>
 
-            {/* Total Closed Sales Won Today */}
+            {/* Total Achieved */}
             <div className="bg-white p-5 rounded-md border border-slate-200 shadow-xs space-y-1">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                Achieved Today
+                Achieved ({periodInfo.periodLabel})
               </span>
               <div className="flex items-center justify-between">
                 <span className="text-xl font-black text-emerald-600">
@@ -511,14 +611,14 @@ export default function AdminTargetsPage() {
                 </div>
               </div>
               <span className="text-[11px] text-slate-500 block">
-                {summary.totalOrdersWon} confirmed won orders today
+                {summary.achievedRepsCount} of {summary.repsWithTarget} targeted reps met goal
               </span>
             </div>
 
             {/* Overall Team Achievement % */}
             <div className="bg-white p-5 rounded-md border border-slate-200 shadow-xs space-y-1">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                Daily Quota Progress
+                {periodInfo.periodLabel} Quota Progress
               </span>
               <div className="flex items-center justify-between">
                 <span className="text-xl font-black text-purple-600">
@@ -538,21 +638,25 @@ export default function AdminTargetsPage() {
               </div>
             </div>
 
-            {/* Quota Coverage */}
+            {/* Incentive & Coverage */}
             <div className="bg-white p-5 rounded-md border border-slate-200 shadow-xs space-y-1">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                Daily Target Coverage
+                Incentive Earned / Pool
               </span>
               <div className="flex items-center justify-between">
-                <span className="text-xl font-black text-indigo-600">
-                  {summary.repsWithTarget} / {summary.totalReps}
+                <span className="text-xl font-black text-amber-600">
+                  ₹
+                  {summary.totalEarnedIncentive.toLocaleString("en-IN", {
+                    maximumFractionDigits: 0,
+                  })}
                 </span>
-                <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">
-                  <Users className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs">
+                  <Award className="w-4 h-4" />
                 </div>
               </div>
               <span className="text-[11px] text-slate-500 block">
-                {summary.totalReps - summary.repsWithTarget} reps without daily target
+                Pool: ₹{summary.totalIncentivePool.toLocaleString("en-IN")} ·{" "}
+                {summary.repsWithTarget}/{summary.totalReps} reps set
               </span>
             </div>
           </div>
@@ -613,7 +717,10 @@ export default function AdminTargetsPage() {
               {loading ? (
                 <div className="py-16 text-center text-slate-400 text-xs flex flex-col items-center justify-center gap-2">
                   <RefreshCw className="w-6 h-6 animate-spin text-[#F95721]" />
-                  <span>Loading daily quotas and live achievement...</span>
+                  <span>
+                    Loading {periodInfo.periodLabel.toLowerCase()} targets and
+                    live achievement...
+                  </span>
                 </div>
               ) : filteredTargets.length === 0 ? (
                 <div className="py-16 text-center text-slate-400 text-xs space-y-2">
@@ -630,10 +737,11 @@ export default function AdminTargetsPage() {
                   <thead>
                     <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
                       <th className="pb-3">Sales Representative</th>
-                      <th className="pb-3">Daily Target (Per Day)</th>
-                      <th className="pb-3">Achieved Today</th>
-                      <th className="pb-3">Today's Progress</th>
-                      <th className="pb-3">Daily Status</th>
+                      <th className="pb-3">{periodInfo.periodLabel} Target</th>
+                      <th className="pb-3">Achieved</th>
+                      <th className="pb-3">Progress</th>
+                      <th className="pb-3">Incentive Amount</th>
+                      <th className="pb-3">Status</th>
                       <th className="pb-3">Notes</th>
                       <th className="pb-3 text-right">Actions</th>
                     </tr>
@@ -643,6 +751,7 @@ export default function AdminTargetsPage() {
                       const rep = item.user;
                       const hasTarget = item.hasTarget;
                       const pct = Number(item.achievementPercent || 0);
+                      const incentiveAmt = Number(item.incentiveRupees || 0);
 
                       return (
                         <tr
@@ -669,7 +778,7 @@ export default function AdminTargetsPage() {
                             </div>
                           </td>
 
-                          {/* Daily Target Quota */}
+                          {/* Target Quota */}
                           <td className="py-3.5">
                             {hasTarget ? (
                               <div>
@@ -678,10 +787,9 @@ export default function AdminTargetsPage() {
                                   {item.targetRupees.toLocaleString("en-IN", {
                                     maximumFractionDigits: 0,
                                   })}
-                                  <span className="text-slate-400 font-normal text-xs"> / day</span>
-                                </span>
-                                <span className="text-[10px] font-bold text-[#F95721]">
-                                  {item.targetOrdersCount} deals / day
+                                  <span className="text-slate-400 font-normal text-xs ml-1">
+                                    {periodInfo.unitSuffix}
+                                  </span>
                                 </span>
                               </div>
                             ) : (
@@ -691,16 +799,13 @@ export default function AdminTargetsPage() {
                             )}
                           </td>
 
-                          {/* Achieved Won Today */}
+                          {/* Achieved */}
                           <td className="py-3.5">
                             <span className="font-black text-emerald-600 text-sm block">
                               ₹
                               {item.achievedRupees.toLocaleString("en-IN", {
                                 maximumFractionDigits: 0,
                               })}
-                            </span>
-                            <span className="text-[10px] text-slate-500 font-medium">
-                              {item.ordersWonCount} deals closed today
                             </span>
                           </td>
 
@@ -746,7 +851,40 @@ export default function AdminTargetsPage() {
                             </div>
                           </td>
 
-                          {/* Daily Status */}
+                          {/* Incentive Amount */}
+                          <td className="py-3.5">
+                            {hasTarget && incentiveAmt > 0 ? (
+                              <div>
+                                <span
+                                  className={`font-black text-sm block ${
+                                    item.isAchieved
+                                      ? "text-emerald-600"
+                                      : "text-amber-600"
+                                  }`}
+                                >
+                                  ₹
+                                  {incentiveAmt.toLocaleString("en-IN", {
+                                    maximumFractionDigits: 0,
+                                  })}
+                                </span>
+                                <span
+                                  className={`text-[10px] font-bold ${
+                                    item.isAchieved
+                                      ? "text-emerald-600"
+                                      : "text-slate-400"
+                                  }`}
+                                >
+                                  {item.isAchieved
+                                    ? "Incentive Earned ✓"
+                                    : "On Target Achievement"}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-slate-300 text-xs">-</span>
+                            )}
+                          </td>
+
+                          {/* Status */}
                           <td className="py-3.5">
                             {hasTarget && item.remainingRupees > 0 ? (
                               <div>
@@ -758,12 +896,14 @@ export default function AdminTargetsPage() {
                                   to go
                                 </span>
                                 <span className="text-[10px] text-slate-400">
-                                  Target: ₹{item.targetRupees.toLocaleString("en-IN")} / day
+                                  Target: ₹
+                                  {item.targetRupees.toLocaleString("en-IN")}{" "}
+                                  {periodInfo.unitSuffix}
                                 </span>
                               </div>
                             ) : hasTarget && item.remainingRupees <= 0 ? (
                               <span className="text-[10px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                                Daily Target Met! 🎯
+                                Target Achieved! 🎯
                               </span>
                             ) : (
                               <span className="text-slate-300">-</span>
@@ -771,7 +911,7 @@ export default function AdminTargetsPage() {
                           </td>
 
                           {/* Notes */}
-                          <td className="py-3.5 max-w-[180px]">
+                          <td className="py-3.5 max-w-[160px]">
                             <span
                               className="text-[11px] text-slate-500 block truncate"
                               title={item.notes || "No remarks"}
@@ -792,14 +932,14 @@ export default function AdminTargetsPage() {
                                 className="px-3 py-1.5 rounded-xl bg-orange-50 text-orange-700 hover:bg-orange-100 font-bold text-xs transition-colors flex items-center gap-1 shadow-2xs"
                               >
                                 <Edit2 className="w-3 h-3" />
-                                {hasTarget ? "Edit Daily Target" : "Set Daily Target"}
+                                {hasTarget ? "Edit" : "Set Target"}
                               </button>
 
                               {hasTarget && (
                                 <button
                                   onClick={() => handleDeleteTarget(item)}
                                   className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                                  title="Remove daily target"
+                                  title={`Remove ${periodInfo.periodLabel.toLowerCase()} target`}
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -817,7 +957,7 @@ export default function AdminTargetsPage() {
         </div>
       </main>
 
-      {/* Set / Edit Daily Target Modal */}
+      {/* Set / Edit Target Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-100">
@@ -828,14 +968,17 @@ export default function AdminTargetsPage() {
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-base">
-                    {modalMode === "BATCH"
-                      ? "Batch Set Daily Target for All Reps"
+                    {targetForm.applyToAll
+                      ? `Set ${modalPeriodInfo.periodLabel} Target for All Sales Persons`
                       : modalMode === "EDIT"
-                        ? `Edit Daily Target for ${selectedUser?.name}`
-                        : `Configure Daily Sales Target`}
+                        ? `Edit ${modalPeriodInfo.periodLabel} Target for ${selectedUser?.name}`
+                        : `Set ${modalPeriodInfo.periodLabel} Target`}
                   </h3>
                   <p className="text-xs text-slate-400">
-                    Target Date: <strong className="text-slate-700">{formattedDateDisplay}</strong>
+                    Period:{" "}
+                    <strong className="text-slate-700">
+                      {modalPeriodInfo.displayLabel}
+                    </strong>
                   </p>
                 </div>
               </div>
@@ -849,12 +992,85 @@ export default function AdminTargetsPage() {
             </div>
 
             <form onSubmit={handleSaveTarget} className="space-y-4">
-              {/* Representative Select (for single mode) */}
-              {modalMode !== "BATCH" && (
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700 block">
-                    Sales Representative
-                  </label>
+              {/* Target Period Selector */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 block">
+                  Target Period
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: "DAILY", label: "Daily" },
+                    { id: "WEEKLY", label: "Weekly" },
+                    { id: "MONTHLY", label: "Monthly" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() =>
+                        setTargetForm((prev) => ({
+                          ...prev,
+                          periodType: opt.id,
+                        }))
+                      }
+                      className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                        targetForm.periodType === opt.id
+                          ? "bg-[#F95721] text-white border-[#F95721] shadow-xs"
+                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Apply to All Sales Persons Toggle / Representative Select */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 block">
+                  Assign To
+                </label>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedUser(null);
+                      setTargetForm((prev) => ({
+                        ...prev,
+                        applyToAll: true,
+                        userId: "ALL",
+                      }));
+                    }}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
+                      targetForm.applyToAll
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    <Users className="w-3.5 h-3.5" />
+                    All Sales Persons ({usersList.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const fallbackUser = selectedUser || usersList[0] || null;
+                      setSelectedUser(fallbackUser);
+                      setTargetForm((prev) => ({
+                        ...prev,
+                        applyToAll: false,
+                        userId: fallbackUser?._id || "",
+                      }));
+                    }}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                      !targetForm.applyToAll
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    Specific Sales Person
+                  </button>
+                </div>
+
+                {!targetForm.applyToAll && (
                   <select
                     value={targetForm.userId}
                     onChange={(e) => {
@@ -877,13 +1093,14 @@ export default function AdminTargetsPage() {
                       </option>
                     ))}
                   </select>
-                </div>
-              )}
+                )}
+              </div>
 
-              {/* Target Revenue in Rupees per day */}
+              {/* Target Revenue Amount */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 block">
-                  Daily Target Revenue Quota (₹ / day)
+                  {modalPeriodInfo.periodLabel} Target Amount (₹{" "}
+                  {modalPeriodInfo.unitSuffix})
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
@@ -906,12 +1123,16 @@ export default function AdminTargetsPage() {
                   />
                 </div>
 
-                {/* Quick Pre-set Daily Revenue Chips */}
                 <div className="flex items-center gap-1.5 flex-wrap pt-1">
                   <span className="text-[10px] text-slate-400 font-bold uppercase mr-1">
-                    Quick Daily:
+                    Quick Target:
                   </span>
-                  {[2000, 5000, 10000, 25000, 50000, 100000].map((amt) => (
+                  {(targetForm.periodType === "MONTHLY"
+                    ? [50000, 100000, 250000, 500000, 1000000]
+                    : targetForm.periodType === "WEEKLY"
+                      ? [25000, 50000, 75000, 100000, 150000]
+                      : [5000, 10000, 25000, 50000, 100000]
+                  ).map((amt) => (
                     <button
                       type="button"
                       key={amt}
@@ -927,62 +1148,68 @@ export default function AdminTargetsPage() {
                           : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
                       }`}
                     >
-                      ₹{(amt).toLocaleString("en-IN")}
+                      ₹{amt.toLocaleString("en-IN")}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Target Orders Count per day */}
+              {/* Incentive Amount on Target Achievement */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 block">
-                  Daily Target Won Deals / Orders Count (orders / day)
+                  Incentive Amount After Achieving Target (₹)
                 </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={targetForm.targetOrdersCount}
-                  onChange={(e) =>
-                    setTargetForm((prev) => ({
-                      ...prev,
-                      targetOrdersCount: e.target.value,
-                    }))
-                  }
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#F95721] focus:bg-white"
-                  placeholder="2"
-                />
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-amber-500 font-bold text-sm">
+                    ₹
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="100"
+                    required
+                    value={targetForm.incentiveAmount}
+                    onChange={(e) =>
+                      setTargetForm((prev) => ({
+                        ...prev,
+                        incentiveAmount: e.target.value,
+                      }))
+                    }
+                    className="w-full pl-8 pr-3 py-2 rounded-xl bg-amber-50/40 border border-amber-200 text-sm font-black text-slate-900 focus:outline-none focus:border-[#F95721] focus:bg-white"
+                    placeholder="1000"
+                  />
+                </div>
 
-                {/* Quick Pre-set Daily Orders Chips */}
                 <div className="flex items-center gap-1.5 flex-wrap pt-1">
                   <span className="text-[10px] text-slate-400 font-bold uppercase mr-1">
-                    Deals / Day:
+                    Quick Incentive:
                   </span>
-                  {[1, 2, 3, 5, 10].map((cnt) => (
+                  {[500, 1000, 2000, 5000, 10000].map((inc) => (
                     <button
                       type="button"
-                      key={cnt}
+                      key={inc}
                       onClick={() =>
                         setTargetForm((prev) => ({
                           ...prev,
-                          targetOrdersCount: cnt,
+                          incentiveAmount: inc,
                         }))
                       }
                       className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border transition-colors ${
-                        Number(targetForm.targetOrdersCount) === cnt
-                          ? "bg-[#F95721] text-white border-[#F95721]"
+                        Number(targetForm.incentiveAmount) === inc
+                          ? "bg-amber-500 text-white border-amber-500"
                           : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
                       }`}
                     >
-                      {cnt} {cnt === 1 ? "deal" : "deals"}
+                      ₹{inc.toLocaleString("en-IN")}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Notes / Strategy Instructions */}
+              {/* Notes / Remarks */}
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-700 block">
-                  Target Strategy &amp; Remarks (Optional)
+                  Remarks (Optional)
                 </label>
                 <textarea
                   rows={2}
@@ -994,7 +1221,7 @@ export default function AdminTargetsPage() {
                     }))
                   }
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-[#F95721] focus:bg-white"
-                  placeholder="e.g., Focus on today's catalog renewals and visiting card rush deliveries..."
+                  placeholder="e.g., Focus on catalog renewals and high-value orders..."
                 />
               </div>
 
@@ -1015,12 +1242,14 @@ export default function AdminTargetsPage() {
                   {saving ? (
                     <>
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      Saving Daily Target...
+                      Saving...
                     </>
                   ) : (
                     <>
                       <Check className="w-3.5 h-3.5" />
-                      Save Daily Target
+                      {targetForm.applyToAll
+                        ? `Save for All (${usersList.length})`
+                        : `Save ${modalPeriodInfo.periodLabel} Target`}
                     </>
                   )}
                 </button>

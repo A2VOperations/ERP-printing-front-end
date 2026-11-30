@@ -51,6 +51,8 @@ import {
   Layers,
   Camera,
   Trash2,
+  Target,
+  Award,
 } from "lucide-react";
 
 const TABS = [
@@ -303,6 +305,10 @@ export default function LeadsDashboardPage() {
   const [users, setUsers] = useState([]);
   const [areas, setAreas] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
+  const [targetPeriod, setTargetPeriod] = useState("DAILY");
+  const [myTarget, setMyTarget] = useState(null);
+  const [teamTargets, setTeamTargets] = useState([]);
+  const [loadingTarget, setLoadingTarget] = useState(false);
   const [pendingInboxCount, setPendingInboxCount] = useState(0);
 
   // Modals & Popovers
@@ -473,6 +479,30 @@ export default function LeadsDashboardPage() {
     };
   }, [loadDashboardData]);
 
+  // Fetch target status for the selected period (Daily / Weekly / Monthly)
+  const loadTargetStatus = useCallback(async (period, adminOrManager) => {
+    try {
+      setLoadingTarget(true);
+      if (adminOrManager) {
+        const res = await api.get(`/targets?periodType=${period}`, { silent: true });
+        if (res?.data?.targets) {
+          setTeamTargets(res.data.targets);
+        }
+      } else {
+        const res = await api.get(`/targets/my-achievement?periodType=${period}`, {
+          silent: true,
+        });
+        if (res?.data) {
+          setMyTarget(res.data);
+        }
+      }
+    } catch (err) {
+      console.warn("Failed to load target status:", err);
+    } finally {
+      setLoadingTarget(false);
+    }
+  }, []);
+
   // Close card menus & dropdowns on document click
   useEffect(() => {
     const handleDocClick = () => {
@@ -506,6 +536,99 @@ export default function LeadsDashboardPage() {
       ].includes(userRole)
     );
   }, [userRole]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        loadTargetStatus(targetPeriod, isManagerOrAdmin);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [targetPeriod, isManagerOrAdmin, loadTargetStatus]);
+
+  const targetSummary = useMemo(() => {
+    const unitLabel =
+      targetPeriod === "MONTHLY"
+        ? "/ month"
+        : targetPeriod === "WEEKLY"
+          ? "/ week"
+          : "/ day";
+    const periodLabel =
+      targetPeriod === "MONTHLY"
+        ? "Monthly"
+        : targetPeriod === "WEEKLY"
+          ? "Weekly"
+          : "Daily";
+
+    if (isManagerOrAdmin) {
+      const targeted = teamTargets.filter((t) => t.hasTarget);
+      const totalTarget = targeted.reduce((s, t) => s + (t.targetRupees || 0), 0);
+      const totalAchieved = teamTargets.reduce((s, t) => s + (t.achievedRupees || 0), 0);
+      const remaining = Math.max(0, totalTarget - totalAchieved);
+      const pct =
+        totalTarget > 0
+          ? Number(((totalAchieved / totalTarget) * 100).toFixed(1))
+          : 0;
+      const totalIncentive = targeted.reduce(
+        (s, t) => s + (t.incentiveRupees || 0),
+        0,
+      );
+      const earnedIncentive = targeted.reduce(
+        (s, t) => s + (t.earnedIncentiveRupees || 0),
+        0,
+      );
+      const achievedCount = targeted.filter((t) => t.isAchieved).length;
+      return {
+        hasTarget: targeted.length > 0,
+        targetRupees: totalTarget,
+        achievedRupees: totalAchieved,
+        remainingRupees: remaining,
+        pct,
+        incentiveRupees: totalIncentive,
+        earnedIncentiveRupees: earnedIncentive,
+        isAchieved: targeted.length > 0 && totalAchieved >= totalTarget,
+        achievedCount,
+        targetedCount: targeted.length,
+        totalReps: teamTargets.length,
+        unitLabel,
+        periodLabel,
+      };
+    }
+
+    const tPaise = Number(myTarget?.targetPaise || 0);
+    const aPaise = Number(myTarget?.achievedPaise || 0);
+    const rPaise = Math.max(0, tPaise - aPaise);
+    const pct = Number(myTarget?.achievementPercent || 0);
+    const incPaise = Number(
+      myTarget?.incentiveAmountPaise ||
+        myTarget?.incentive?.targetIncentivePaise ||
+        0,
+    );
+    const earnedPaise = Number(
+      myTarget?.earnedIncentivePaise ||
+        myTarget?.incentive?.earnedIncentivePaise ||
+        0,
+    );
+    const isAchieved = Boolean(
+      myTarget?.isTargetAchieved || (tPaise > 0 && aPaise >= tPaise),
+    );
+
+    return {
+      hasTarget: tPaise > 0,
+      targetRupees: Math.round(tPaise / 100),
+      achievedRupees: Math.round(aPaise / 100),
+      remainingRupees: Math.round(rPaise / 100),
+      pct,
+      incentiveRupees: Math.round(incPaise / 100),
+      earnedIncentiveRupees: Math.round(earnedPaise / 100),
+      isAchieved,
+      unitLabel,
+      periodLabel,
+    };
+  }, [isManagerOrAdmin, teamTargets, myTarget, targetPeriod]);
 
   const salesUsersList = useMemo(() => {
     return (users || []).filter((u) => {
@@ -1896,119 +2019,177 @@ export default function LeadsDashboardPage() {
               </div>
             )}
 
-          {/* 6 Top Metric Cards with Accent Lines */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
-            {/* 1. Total Leads */}
-            <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200/90 border-t-4 border-t-sky-400 shadow-xs space-y-1.5 sm:space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">
-                  Total Leads
-                </span>
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                  <User className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
+          {/* Target Status Banner & Cards */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-orange-100 text-[#F95721] flex items-center justify-center shrink-0">
+                  <Target className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-xs sm:text-sm font-black text-slate-900">
+                      {isManagerOrAdmin
+                        ? `Team ${targetSummary.periodLabel} Target Status`
+                        : `My ${targetSummary.periodLabel} Target Status`}
+                    </h2>
+                    {loadingTarget ? (
+                      <span className="text-[10px] font-bold text-slate-400">
+                        Updating...
+                      </span>
+                    ) : targetSummary.hasTarget ? (
+                      targetSummary.isAchieved ? (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Target Achieved
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#F95721] border border-orange-200">
+                          In Progress ({targetSummary.pct}%)
+                        </span>
+                      )
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
+                        No Target Set
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    {isManagerOrAdmin
+                      ? `${targetSummary.achievedCount || 0} of ${targetSummary.targetedCount || 0} targeted sales reps achieved goal`
+                      : targetSummary.hasTarget
+                        ? targetSummary.isAchieved
+                          ? "Congratulations! You have achieved your sales target."
+                          : `₹${targetSummary.remainingRupees.toLocaleString("en-IN")} more needed to achieve target`
+                        : "No sales target assigned for this period yet."}
+                  </p>
                 </div>
               </div>
-              <div className="text-xl sm:text-2xl font-black text-slate-900">
-                {computedMetrics.total}
-              </div>
-              <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-medium text-slate-500 truncate">
-                <Clock className="w-3 h-3 text-slate-400 shrink-0" />
-                <span className="truncate">
-                  {overviewMetrics.new} new this month
-                </span>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center bg-slate-100 rounded-xl p-1 text-[11px] font-bold">
+                  {[
+                    { id: "DAILY", label: "Daily" },
+                    { id: "WEEKLY", label: "Weekly" },
+                    { id: "MONTHLY", label: "Monthly" },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setTargetPeriod(tab.id)}
+                      className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                        targetPeriod === tab.id
+                          ? "bg-[#F95721] text-white shadow-2xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+                {isManagerOrAdmin && (
+                  <Link
+                    href="/dashboard/admin/targets"
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition-colors"
+                  >
+                    Manage Targets
+                  </Link>
+                )}
               </div>
             </div>
 
-            {/* 2. Hot Leads */}
-            <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200/90 border-t-4 border-t-rose-500 shadow-xs space-y-1.5 sm:space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">
-                  Hot Leads
-                </span>
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
-                  <Flame className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+              {/* 1. Target Amount */}
+              <div className="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 border-t-4 border-t-[#F95721] space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">
+                    {targetSummary.periodLabel} Target
+                  </span>
+                  <Target className="w-3.5 h-3.5 text-[#F95721] shrink-0" />
+                </div>
+                <div className="text-lg sm:text-xl font-black text-slate-900">
+                  {targetSummary.hasTarget ? (
+                    <>
+                      ₹{targetSummary.targetRupees.toLocaleString("en-IN")}
+                      <span className="text-[11px] font-medium text-slate-400 ml-1">
+                        {targetSummary.unitLabel}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-sm font-bold text-slate-400">
+                      Not Set
+                    </span>
+                  )}
                 </div>
               </div>
-              <div className="text-xl sm:text-2xl font-black text-slate-900">
-                {computedMetrics.hotCount}
-              </div>
-              <div className="text-[10px] sm:text-[11px] font-bold text-rose-600 truncate">
-                {computedMetrics.total > 0
-                  ? `${Math.round((computedMetrics.hotCount / computedMetrics.total) * 100)}% pipeline`
-                  : "0% pipeline"}
-              </div>
-            </div>
 
-            {/* 3. In Cooking */}
-            <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200/90 border-t-4 border-t-amber-400 shadow-xs space-y-1.5 sm:space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">
-                  In Cooking
-                </span>
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
-                  <Hourglass className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
+              {/* 2. Achieved */}
+              <div className="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 border-t-4 border-t-emerald-500 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">
+                    Achieved
+                  </span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                </div>
+                <div className="text-lg sm:text-xl font-black text-emerald-600">
+                  ₹{targetSummary.achievedRupees.toLocaleString("en-IN")}
                 </div>
               </div>
-              <div className="text-xl sm:text-2xl font-black text-slate-900">
-                {computedMetrics.inCooking}
-              </div>
-              <div className="text-[10px] sm:text-[11px] font-medium text-slate-500 truncate">
-                Active discussions
-              </div>
-            </div>
 
-            {/* 4. High Ticket */}
-            <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200/90 border-t-4 border-t-purple-500 shadow-xs space-y-1.5 sm:space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">
-                  High Ticket
-                </span>
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                  <Star className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
+              {/* 3. Progress */}
+              <div className="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 border-t-4 border-t-purple-500 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">
+                    Target Progress
+                  </span>
+                  <span className="text-xs font-black text-purple-600">
+                    {targetSummary.pct}%
+                  </span>
+                </div>
+                <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      targetSummary.pct >= 100
+                        ? "bg-emerald-500"
+                        : targetSummary.pct >= 50
+                          ? "bg-[#F95721]"
+                          : "bg-purple-600"
+                    }`}
+                    style={{ width: `${Math.min(100, targetSummary.pct)}%` }}
+                  />
+                </div>
+                <div className="text-[10px] font-medium text-slate-500 truncate">
+                  {targetSummary.hasTarget
+                    ? targetSummary.remainingRupees > 0
+                      ? `₹${targetSummary.remainingRupees.toLocaleString("en-IN")} remaining`
+                      : "Goal completed!"
+                    : "-"}
                 </div>
               </div>
-              <div className="text-xl sm:text-2xl font-black text-slate-900">
-                {computedMetrics.highTicketCount}
-              </div>
-              <div className="text-[10px] sm:text-[11px] font-bold text-purple-600 truncate">
-                ₹{computedMetrics.highTicketTotalVal.toLocaleString("en-IN")}
-              </div>
-            </div>
 
-            {/* 5. Won Leads */}
-            <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200/90 border-t-4 border-t-emerald-500 shadow-xs space-y-1.5 sm:space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">
-                  Won Leads
-                </span>
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
+              {/* 4. Incentive */}
+              <div className="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 border-t-4 border-t-amber-500 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">
+                    {isManagerOrAdmin ? "Incentive Earned / Pool" : "Incentive"}
+                  </span>
+                  <Award className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 </div>
-              </div>
-              <div className="text-xl sm:text-2xl font-black text-slate-900">
-                {computedMetrics.won}
-              </div>
-              <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-600 truncate">
-                <TrendingUp className="w-3 h-3 shrink-0" />
-                <span>{computedMetrics.conversionRate}% won</span>
-              </div>
-            </div>
-
-            {/* 6. Total Value */}
-            <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200/90 border-t-4 border-t-teal-500 shadow-xs space-y-1.5 sm:space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">
-                  Total Value
-                </span>
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
-                  <IndianRupee className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
+                <div className="text-lg sm:text-xl font-black text-amber-600">
+                  ₹
+                  {(isManagerOrAdmin
+                    ? targetSummary.earnedIncentiveRupees
+                    : targetSummary.incentiveRupees
+                  ).toLocaleString("en-IN")}
                 </div>
-              </div>
-              <div className="text-xl sm:text-2xl font-black text-slate-900 truncate">
-                ₹{computedMetrics.totalExpectedVal.toLocaleString("en-IN")}
-              </div>
-              <div className="text-[10px] sm:text-[11px] font-medium text-slate-500 truncate">
-                Avg ₹{computedMetrics.avgPerLead.toLocaleString("en-IN")}
+                <div className="text-[10px] font-bold text-slate-500 truncate">
+                  {isManagerOrAdmin
+                    ? `Pool: ₹${targetSummary.incentiveRupees.toLocaleString("en-IN")}`
+                    : targetSummary.incentiveRupees > 0
+                      ? targetSummary.isAchieved
+                        ? "Earned ✓"
+                        : "On achieving target"
+                      : "No incentive set"}
+                </div>
               </div>
             </div>
           </div>
