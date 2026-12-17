@@ -1,28 +1,17 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import Sidebar from "@/app/components/sidebar";
 import Navbar from "@/app/components/navbar";
 import { api } from "@/lib/api";
 import {
   FileText,
   Plus,
-  MessageSquare,
   Search,
-  ChevronDown,
-  Filter,
-  Edit,
-  Trash2,
-  Pin,
-  ArrowRight,
-  Info,
-  Download,
   RefreshCw,
 } from "lucide-react";
 
 export default function NotesPage() {
-  const router = useRouter();
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchNotes, setSearchNotes] = useState("");
