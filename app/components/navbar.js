@@ -8,7 +8,6 @@ import Image from "next/image";
 import { api } from "@/lib/api";
 import { supabase } from "@/lib/supabaseClient";
 import { normalizeRole } from "@/lib/rbacGuard";
-import AlertCenterDrawer from "./alertCenterDrawer";
 import { getNavSections, isRouteActive } from "@/lib/navigationConfig";
 import {
   Home,
@@ -16,7 +15,6 @@ import {
   Search,
   PhoneCall,
   MessageSquare,
-  Bell,
   Mail,
   Calendar,
   X,
@@ -165,13 +163,11 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
 
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showAlertCenter, setShowAlertCenter] = useState(false);
   const [showMessages, setShowMessages] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   // Dynamic Notifications & Messages State
   const [notifications, setNotifications] = useState([]);
-  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const [threads, setThreads] = useState([]);
   const [unreadMessageCount, setUnreadMessageCount] = useState(0);
 
@@ -330,20 +326,6 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
       .catch(() => {
         // Handled gracefully via localStorage cache
       });
-
-    // Fetch operational alerts summary for real-time unread badge (unless Data Operator)
-    if (!isDataOperator) {
-      api
-        .get("/alerts/summary")
-        .then((res) => {
-          if (res?.data?.unreadAlerts !== undefined) {
-            setUnreadNotificationCount(res.data.unreadAlerts);
-          }
-        })
-        .catch(() => {
-          // Fallback or ignore if unauthorized
-        });
-    }
 
     // Communication message threads disabled until backend communications module is active
     // api
@@ -1160,33 +1142,6 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
         {/* Right: Dynamic Channels, Interactive Notifications & User Profile */}
         <div className="flex items-center gap-1 sm:gap-2 md:gap-3 shrink-0">
           <div className="flex items-center gap-0.5 sm:gap-1.5 md:gap-2 text-slate-500">
-            {/* Notification Center */}
-            {!isDataOperator && (
-              <div className="relative">
-                <button
-                  onClick={() => {
-                    setShowAlertCenter(true);
-                    setShowNotifications(false);
-                    setShowMessages(false);
-                    setShowUserDropdown(false);
-                  }}
-                  className={`p-1.5 sm:p-2 rounded-xl transition-colors relative ${
-                    showAlertCenter
-                      ? "bg-indigo-50 text-indigo-600"
-                      : "hover:bg-slate-100 text-slate-600"
-                  }`}
-                  title="Notification Center"
-                  aria-label="Notification Center"
-                >
-                  <Bell className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
-                  {(unreadNotificationCount > 0 ||
-                    (isSalesPerson && assignedInboxCount > 0)) && (
-                    <span className="absolute top-1 right-1 w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-rose-500 ring-2 ring-white animate-pulse" />
-                  )}
-                </button>
-              </div>
-            )}
-
             {/* Calendar Shortcut */}
             <button
               onClick={() => router.push("/dashboard/followups")}
@@ -1823,15 +1778,6 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
             </div>
           </div>
         </div>
-      )}
-
-      {/* Operational Alerts & Exception Center Slide-Over Drawer */}
-      {!isDataOperator && (
-        <AlertCenterDrawer
-          isOpen={showAlertCenter}
-          onClose={() => setShowAlertCenter(false)}
-          onCountUpdated={(count) => setUnreadNotificationCount(count)}
-        />
       )}
     </>
   );
