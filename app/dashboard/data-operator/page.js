@@ -4190,26 +4190,6 @@ export default function DataOperatorPage() {
                 >
                   {/* Canvas Confetti Explosion Engine (Active for 5 Seconds) */}
                   <CelebrationConfettiCanvas active={showCelebrationBlast} />
-
-                  {/* Replay / Test Animation Pill */}
-                  <div className="absolute top-3 right-3 flex items-center gap-1.5 z-40">
-                    <button
-                      type="button"
-                      onClick={triggerCelebrationBlast}
-                      title="Replay celebration blast (5s)"
-                      className={`text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 transition-all cursor-pointer ${
-                        showCelebrationBlast
-                          ? "bg-amber-500 text-white shadow-sm shadow-amber-500/40 animate-pulse"
-                          : "bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-slate-500 border border-slate-200"
-                      }`}
-                    >
-                      <span>🎉</span>
-                      <span className="hidden sm:inline">
-                        {showCelebrationBlast ? "Blast Active (5s)" : "Replay Blast"}
-                      </span>
-                    </button>
-                  </div>
-
                   {/* Center Blast Stage */}
                   <div className="relative flex items-center justify-center my-2 w-28 h-28 z-20">
                     {/* Radiating Shockwaves (When Active) */}
