@@ -403,7 +403,9 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
   const leadAudioRef = useRef(null);
   const soundIntervalRef = useRef(null);
   const soundStartTimeRef = useRef(0);
+  const pendingResumeCleanupRef = useRef(null);
   const [isAlertSounding, setIsAlertSounding] = useState(false);
+  const [isAudioBlocked, setIsAudioBlocked] = useState(false);
 
   // Unlocks audio hardware for Mobile Safari (iOS), Android Chrome, tablet browsers
   const unlockAudioContext = useCallback(() => {
@@ -415,24 +417,23 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
         }
         if (audioCtxRef.current.state === "suspended") {
           audioCtxRef.current.resume().catch(() => {});
+          // Play an inaudible 1-sample buffer to satisfy iOS audio session activation
+          const silentBuf = audioCtxRef.current.createBuffer(1, 1, 22050);
+          const src = audioCtxRef.current.createBufferSource();
+          src.buffer = silentBuf;
+          src.connect(audioCtxRef.current.destination);
+          src.start(0);
         }
-        // Play an inaudible 1-sample buffer to satisfy iOS audio session activation
-        const silentBuf = audioCtxRef.current.createBuffer(1, 1, 22050);
-        const src = audioCtxRef.current.createBufferSource();
-        src.buffer = silentBuf;
-        src.connect(audioCtxRef.current.destination);
-        src.start(0);
       }
 
       if (!leadAudioRef.current && typeof Audio !== "undefined") {
         const audio = new Audio("/lead-alert.mp3");
         audio.preload = "auto";
+        audio.volume = 1;
+        audio.muted = false;
         audio.setAttribute("playsinline", "true");
         audio.setAttribute("webkit-playsinline", "true");
         leadAudioRef.current = audio;
-      }
-      if (leadAudioRef.current) {
-        leadAudioRef.current.load();
       }
     } catch {
       // Ignore
@@ -507,8 +508,13 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
       clearInterval(soundIntervalRef.current);
       soundIntervalRef.current = null;
     }
+    if (pendingResumeCleanupRef.current) {
+      pendingResumeCleanupRef.current();
+      pendingResumeCleanupRef.current = null;
+    }
     soundStartTimeRef.current = 0;
     setIsAlertSounding(false);
+    setIsAudioBlocked(false);
 
     // Stop Web Audio node if playing
     if (activeSourceNodeRef.current) {
@@ -548,11 +554,19 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
         try {
           const ctx = audioCtxRef.current;
           if (ctx.state === "running") {
+            if (activeSourceNodeRef.current) {
+              try {
+                activeSourceNodeRef.current.stop();
+                activeSourceNodeRef.current.disconnect();
+              } catch {}
+              activeSourceNodeRef.current = null;
+            }
             const srcNode = ctx.createBufferSource();
             srcNode.buffer = audioBufferRef.current;
             srcNode.connect(ctx.destination);
             srcNode.start(0);
             activeSourceNodeRef.current = srcNode;
+            setIsAudioBlocked(false);
             srcNode.onended = () => {
               if (activeSourceNodeRef.current === srcNode) {
                 activeSourceNodeRef.current = null;
@@ -569,43 +583,66 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
       if (!leadAudioRef.current) {
         const audio = new Audio("/lead-alert.mp3");
         audio.preload = "auto";
+        audio.volume = 1;
+        audio.muted = false;
         audio.setAttribute("playsinline", "true");
         audio.setAttribute("webkit-playsinline", "true");
-        audio.onerror = () => {
-          audio.src = "/lead-alert.mpeg";
-        };
         leadAudioRef.current = audio;
       }
 
       const audio = leadAudioRef.current;
+      audio.volume = 1;
+      audio.muted = false;
       audio.currentTime = 0;
       const playPromise = audio.play();
 
       if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Mobile browser blocked programmatic autoplay before screen tap
-          const resumeAudio = () => {
-            unlockAudioContext();
-            if (leadAudioRef.current) {
-              leadAudioRef.current.play().catch(() => {});
+        playPromise
+          .then(() => {
+            setIsAudioBlocked(false);
+            if (pendingResumeCleanupRef.current) {
+              pendingResumeCleanupRef.current();
+              pendingResumeCleanupRef.current = null;
             }
-            window.removeEventListener("touchstart", resumeAudio);
-            window.removeEventListener("pointerdown", resumeAudio);
-            window.removeEventListener("click", resumeAudio);
-          };
-          window.addEventListener("touchstart", resumeAudio, {
-            once: true,
-            passive: true,
+          })
+          .catch(() => {
+            // Browser blocked autoplay before user interaction
+            setIsAudioBlocked(true);
+            if (pendingResumeCleanupRef.current) return;
+
+            const resumeAudio = () => {
+              if (pendingResumeCleanupRef.current) {
+                pendingResumeCleanupRef.current();
+                pendingResumeCleanupRef.current = null;
+              }
+              unlockAudioContext();
+              setIsAudioBlocked(false);
+              if (leadAudioRef.current) {
+                leadAudioRef.current.currentTime = 0;
+                leadAudioRef.current.play().catch(() => {});
+              }
+            };
+
+            const cleanup = () => {
+              window.removeEventListener("touchstart", resumeAudio);
+              window.removeEventListener("pointerdown", resumeAudio);
+              window.removeEventListener("click", resumeAudio);
+            };
+            pendingResumeCleanupRef.current = cleanup;
+
+            window.addEventListener("touchstart", resumeAudio, {
+              once: true,
+              passive: true,
+            });
+            window.addEventListener("pointerdown", resumeAudio, {
+              once: true,
+              passive: true,
+            });
+            window.addEventListener("click", resumeAudio, {
+              once: true,
+              passive: true,
+            });
           });
-          window.addEventListener("pointerdown", resumeAudio, {
-            once: true,
-            passive: true,
-          });
-          window.addEventListener("click", resumeAudio, {
-            once: true,
-            passive: true,
-          });
-        });
       }
     } catch {
       // Audio playback error or autoplay restriction
@@ -633,8 +670,9 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
   }, [playLeadAssignedSound, stopLeadSound]);
 
   // Sound loop lifecycle for incoming unaccepted leads (every 3s for up to 3 minutes)
+  const activeAlertLeadId = incomingLeadAlert?._id || null;
   useEffect(() => {
-    if (isSalesPerson && showBigNotification && incomingLeadAlert) {
+    if (isSalesPerson && showBigNotification && activeAlertLeadId) {
       startLeadSoundLoop();
     } else {
       stopLeadSound();
@@ -645,7 +683,7 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
   }, [
     isSalesPerson,
     showBigNotification,
-    incomingLeadAlert,
+    activeAlertLeadId,
     startLeadSoundLoop,
     stopLeadSound,
   ]);
@@ -725,16 +763,9 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
 
         if (myAssignedLeads.length > 0) {
           const latest = myAssignedLeads[0];
-          const lastNotifiedId =
-            typeof window !== "undefined"
-              ? sessionStorage.getItem("crm_last_notified_lead_id")
-              : null;
-
-          // If a new lead is assigned to this salesperson that hasn't been acknowledged in this session
-          if (latest._id && latest._id !== lastNotifiedId) {
-            setIncomingLeadAlert(latest);
-            setShowBigNotification(true);
-          }
+          // Always show alert while pending unaccepted leads exist
+          setIncomingLeadAlert(latest);
+          setShowBigNotification(true);
         } else {
           setShowBigNotification(false);
           setIncomingLeadAlert(null);
@@ -814,6 +845,7 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
       stopLeadSound();
       setShowBigNotification(false);
       setIncomingLeadAlert(null);
+      fetchAssignedLeads(false);
     };
 
     window.addEventListener("lead-assigned", handleLeadAssignedEvent);
@@ -834,10 +866,6 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
     try {
       await api.post(`/leads/${incomingLeadAlert._id}/accept`, {});
       if (typeof window !== "undefined") {
-        sessionStorage.setItem(
-          "crm_last_notified_lead_id",
-          incomingLeadAlert._id,
-        );
         window.dispatchEvent(
           new CustomEvent("lead-accepted", {
             detail: { leadId: incomingLeadAlert._id },
@@ -853,18 +881,6 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
     } finally {
       setIsQuickAccepting(false);
     }
-  };
-
-  const handleDismissBigNotification = () => {
-    stopLeadSound();
-    if (incomingLeadAlert && typeof window !== "undefined") {
-      sessionStorage.setItem(
-        "crm_last_notified_lead_id",
-        incomingLeadAlert._id,
-      );
-    }
-    setShowBigNotification(false);
-    setIncomingLeadAlert(null);
   };
 
   // 3. Live Search Debounce
@@ -1420,6 +1436,9 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
         <div
           onClick={() => {
             unlockAudioContext();
+            if (isAudioBlocked || !activeSourceNodeRef.current) {
+              playLeadAssignedSound();
+            }
           }}
           className="w-full bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white shadow-xl border-b-2 border-red-400/80 px-3 sm:px-6 py-2.5 sm:py-3 transition-all animate-slide-down sticky top-14 sm:top-16 z-29"
         >
@@ -1462,11 +1481,25 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
 
             {/* Right: Actions */}
             <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
+              {isAudioBlocked && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    unlockAudioContext();
+                    playLeadAssignedSound();
+                  }}
+                  className="px-3 py-1.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-red-950 font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+                  title="Tap to enable alert sound"
+                >
+                  <VolumeX className="w-3.5 h-3.5" />
+                  <span>Tap for Sound</span>
+                </button>
+              )}
               <Link
                 href="/dashboard/leads/inbox"
                 onClick={() => {
                   stopLeadSound();
-                  setShowBigNotification(false);
                 }}
                 className="px-3.5 py-1.5 sm:py-2 rounded-xl bg-white hover:bg-red-50 text-red-700 font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer hover:scale-[1.02]"
               >
@@ -1483,13 +1516,6 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
                 <span>
                   {isQuickAccepting ? "Accepting..." : "Quick Accept"}
                 </span>
-              </button>
-              <button
-                onClick={handleDismissBigNotification}
-                className="p-1.5 rounded-lg text-red-200 hover:text-white hover:bg-white/10 transition-colors ml-1 cursor-pointer"
-                title="Dismiss Notification Bar"
-              >
-                <X className="w-5 h-5" />
               </button>
             </div>
           </div>
