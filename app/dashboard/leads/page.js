@@ -40,6 +40,8 @@ import {
   X,
   Inbox,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Phone,
   PhoneCall,
   Edit,
@@ -345,6 +347,11 @@ export default function LeadsDashboardPage() {
   const [activeStatusDropdownId, setActiveStatusDropdownId] = useState(null);
   const [updatingStatusLeadId, setUpdatingStatusLeadId] = useState(null);
   const [updatingRequirementLeadId, setUpdatingRequirementLeadId] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isFetchingPage, setIsFetchingPage] = useState(false);
   const [inlineNoteText, setInlineNoteText] = useState({});
   const [savingInlineNoteId, setSavingInlineNoteId] = useState(null);
   const [toast, setToast] = useState(null);
@@ -397,7 +404,76 @@ export default function LeadsDashboardPage() {
     description: "",
   });
 
-  // Fetch all leads, follow-ups, users
+  // Fetch a single page of leads immediately for fast load & pagination
+  const fetchLeadsPage = useCallback(
+    async (pageToLoad = 1, limitToLoad = 20, { background = false } = {}) => {
+      if (background) {
+        setIsFetchingPage(true);
+      }
+      try {
+        const res = await api.get(
+          `/leads?page=${pageToLoad}&limit=${limitToLoad}&sortBy=updatedAt&sortOrder=desc`,
+        );
+        const raw = res?.data;
+        const arr = Array.isArray(raw) ? raw : raw?.leads || raw?.data || [];
+        setLeads(arr);
+
+        if (raw?.pagination) {
+          const total = Number(raw.pagination.totalRecords) || arr.length;
+          const pages = Math.max(
+            1,
+            Number(raw.pagination.totalPages) || Math.ceil(total / limitToLoad),
+          );
+          setTotalRecords(total);
+          setTotalPages(pages);
+          setCurrentPage(Number(raw.pagination.page) || pageToLoad);
+        } else {
+          setTotalRecords(arr.length);
+          setTotalPages(1);
+          setCurrentPage(pageToLoad);
+        }
+      } catch (err) {
+        console.error("Failed to fetch leads page:", err);
+      } finally {
+        setLoading(false);
+        setIsFetchingPage(false);
+      }
+    },
+    [],
+  );
+
+  // Handle pagination page change (only re-fetches leads page, not users/areas/followups)
+  const handlePageChange = useCallback(
+    (nextPage) => {
+      if (nextPage < 1 || nextPage > totalPages || nextPage === currentPage) {
+        return;
+      }
+      setCurrentPage(nextPage);
+      fetchLeadsPage(nextPage, pageSize, { background: true });
+    },
+    [currentPage, totalPages, pageSize, fetchLeadsPage],
+  );
+
+  // Handle rows-per-page change
+  const handlePageSizeChange = useCallback(
+    (nextSize) => {
+      setPageSize(nextSize);
+      setCurrentPage(1);
+      fetchLeadsPage(1, nextSize, { background: true });
+    },
+    [fetchLeadsPage],
+  );
+
+  // Stable refs so loadDashboardData only runs once on mount (no duplicate fetches on page change)
+  const currentPageRef = React.useRef(currentPage);
+  const pageSizeRef = React.useRef(pageSize);
+  const hasLoadedLeadsRef = React.useRef(false);
+  useEffect(() => {
+    currentPageRef.current = currentPage;
+    pageSizeRef.current = pageSize;
+  }, [currentPage, pageSize]);
+
+  // Fetch current leads page immediately, and load secondary datasets without blocking render
   const loadDashboardData = useCallback(async () => {
     try {
       try {
@@ -415,9 +491,18 @@ export default function LeadsDashboardPage() {
         !currentStoredRole.includes("admin") &&
         !currentStoredRole.includes("operator");
 
-      const [leadsRes, flwRes, usersRes, meRes, inboxRes, areasRes] =
+      // Start leads fetch immediately — unblocks UI as soon as page 1 resolves
+      const leadsPromise = fetchLeadsPage(
+        currentPageRef.current,
+        pageSizeRef.current,
+        { background: hasLoadedLeadsRef.current },
+      ).then(() => {
+        hasLoadedLeadsRef.current = true;
+      });
+
+      // Load secondary data in parallel in the background
+      const [flwRes, usersRes, meRes, inboxRes, areasRes] =
         await Promise.allSettled([
-          api.get("/leads?limit=250&sortBy=updatedAt&sortOrder=desc"),
           api.get("/followups?limit=100"),
           api.get("/users"),
           api.get("/auth/me"),
@@ -427,11 +512,6 @@ export default function LeadsDashboardPage() {
           api.get("/areas").catch(() => null),
         ]);
 
-      if (leadsRes.status === "fulfilled") {
-        const raw = leadsRes.value?.data;
-        const arr = Array.isArray(raw) ? raw : raw?.leads || raw?.data || [];
-        setLeads(arr);
-      }
       if (
         isSales &&
         inboxRes.status === "fulfilled" &&
@@ -462,12 +542,13 @@ export default function LeadsDashboardPage() {
         const me = meRes.value.data.user || meRes.value.data;
         setCurrentUser(me);
       }
+
+      await leadsPromise;
     } catch (err) {
       console.error("Failed to load leads dashboard data:", err);
-    } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchLeadsPage]);
 
   useEffect(() => {
     let isMounted = true;
@@ -3122,6 +3203,17 @@ export default function LeadsDashboardPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
+                        {loading && leads.length === 0 ? (
+                          Array.from({ length: 6 }).map((_, skIdx) => (
+                            <tr key={`skeleton-${skIdx}`} className="animate-pulse">
+                              {Array.from({ length: 9 }).map((__, colIdx) => (
+                                <td key={colIdx} className="px-3 py-4">
+                                  <div className="h-4 bg-slate-100 rounded-md w-full max-w-[140px]" />
+                                </td>
+                              ))}
+                            </tr>
+                          ))
+                        ) : null}
                         {filteredLeads.map((lead, leadIdx) => {
                           const isNearBottom =
                             leadIdx >= filteredLeads.length - 2 &&
@@ -3992,6 +4084,113 @@ export default function LeadsDashboardPage() {
                         })}
                       </tbody>
                     </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Server-Side Pagination Bar */}
+              {totalRecords > 0 && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 bg-white border border-slate-200/80 rounded-2xl shadow-2xs text-xs">
+                  <div className="flex items-center gap-3 text-slate-500 flex-wrap">
+                    <span className="inline-flex items-center gap-1.5">
+                      {isFetchingPage && (
+                        <Loader2 className="w-3.5 h-3.5 text-indigo-600 animate-spin" />
+                      )}
+                      <span>
+                        Showing{" "}
+                        <span className="font-bold text-slate-800">
+                          {(currentPage - 1) * pageSize + 1}
+                        </span>
+                        –
+                        <span className="font-bold text-slate-800">
+                          {Math.min(currentPage * pageSize, totalRecords)}
+                        </span>{" "}
+                        of{" "}
+                        <span className="font-bold text-slate-800">
+                          {totalRecords}
+                        </span>{" "}
+                        {totalRecords === 1 ? "lead" : "leads"}
+                      </span>
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-slate-400">Per page:</span>
+                      <select
+                        value={pageSize}
+                        onChange={(e) =>
+                          handlePageSizeChange(Number(e.target.value))
+                        }
+                        disabled={isFetchingPage}
+                        className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer disabled:opacity-50"
+                      >
+                        {[10, 20, 50].map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 self-start sm:self-auto">
+                    <button
+                      type="button"
+                      onClick={() => handlePageChange(currentPage - 1)}
+                      disabled={currentPage <= 1 || isFetchingPage}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Prev</span>
+                    </button>
+
+                    {(() => {
+                      const pages = [];
+                      if (totalPages <= 7) {
+                        for (let i = 1; i <= totalPages; i++) pages.push(i);
+                      } else {
+                        pages.push(1);
+                        if (currentPage > 3) pages.push("ellipsis-l");
+                        const start = Math.max(2, currentPage - 1);
+                        const end = Math.min(totalPages - 1, currentPage + 1);
+                        for (let i = start; i <= end; i++) pages.push(i);
+                        if (currentPage < totalPages - 2)
+                          pages.push("ellipsis-r");
+                        pages.push(totalPages);
+                      }
+                      return pages.map((p) =>
+                        typeof p === "string" ? (
+                          <span
+                            key={p}
+                            className="px-1.5 text-slate-400 select-none"
+                          >
+                            …
+                          </span>
+                        ) : (
+                          <button
+                            key={p}
+                            type="button"
+                            onClick={() => handlePageChange(p)}
+                            disabled={isFetchingPage}
+                            className={`min-w-[28px] h-7 px-2 rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                              p === currentPage
+                                ? "bg-indigo-600 text-white border border-indigo-600 shadow-2xs"
+                                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900"
+                            }`}
+                          >
+                            {p}
+                          </button>
+                        ),
+                      );
+                    })()}
+
+                    <button
+                      type="button"
+                      onClick={() => handlePageChange(currentPage + 1)}
+                      disabled={currentPage >= totalPages || isFetchingPage}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <span className="hidden sm:inline">Next</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               )}
