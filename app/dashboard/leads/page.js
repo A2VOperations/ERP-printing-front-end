@@ -7,6 +7,7 @@ import Sidebar from "@/app/components/sidebar";
 import Navbar from "@/app/components/navbar";
 import { api } from "@/lib/api";
 import { normalizeRole } from "@/lib/rbacGuard";
+import { OPERATOR_RESPONSE_OPTIONS } from "@/lib/operatorResponseOptions";
 import {
   Flame,
   Hourglass,
@@ -343,6 +344,7 @@ export default function LeadsDashboardPage() {
   const [expandedLeadId, setExpandedLeadId] = useState(null);
   const [activeStatusDropdownId, setActiveStatusDropdownId] = useState(null);
   const [updatingStatusLeadId, setUpdatingStatusLeadId] = useState(null);
+  const [updatingRequirementLeadId, setUpdatingRequirementLeadId] = useState(null);
   const [inlineNoteText, setInlineNoteText] = useState({});
   const [savingInlineNoteId, setSavingInlineNoteId] = useState(null);
   const [toast, setToast] = useState(null);
@@ -1594,6 +1596,72 @@ export default function LeadsDashboardPage() {
       setToast((prev) => (prev?.message === message ? null : prev));
     }, 3200);
   }, []);
+
+  // Quick Direct Requirement / Response Change (from Lead Dashboard dropdown)
+  const handleQuickRequirementChange = async (leadId, newRequirement) => {
+    if (!leadId) return;
+    try {
+      setUpdatingRequirementLeadId(leadId);
+      setLeads((prev) =>
+        prev.map((l) =>
+          l._id === leadId
+            ? {
+                ...l,
+                requirement: newRequirement,
+                updatedAt: new Date().toISOString(),
+              }
+            : l,
+        ),
+      );
+
+      await api.put(`/leads/${leadId}`, { requirement: newRequirement });
+      showToast(
+        newRequirement
+          ? `Requirement updated to "${newRequirement}"`
+          : "Requirement cleared",
+      );
+    } catch (err) {
+      console.error("Requirement update error:", err);
+      showToast(err.message || "Failed to update requirement", "error");
+      loadDashboardData();
+    } finally {
+      setUpdatingRequirementLeadId(null);
+    }
+  };
+
+  // Requirement / Response Dropdown helper (for Lead Dashboard table & mobile cards)
+  const renderRequirementDropdown = (lead) => {
+    const currentValue = (lead.requirement || "").trim();
+    const isPreset = OPERATOR_RESPONSE_OPTIONS.includes(currentValue);
+    const isUpdating = updatingRequirementLeadId === lead._id;
+
+    return (
+      <select
+        value={currentValue}
+        disabled={isUpdating}
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => handleQuickRequirementChange(lead._id, e.target.value)}
+        className={`max-w-[175px] px-2 py-1 rounded-md border text-[11px] font-semibold bg-white cursor-pointer focus:outline-none focus:border-indigo-500 transition-colors disabled:opacity-60 ${
+          currentValue === "Wrong No."
+            ? "border-rose-200 bg-rose-50 text-rose-700"
+            : isPreset
+              ? "border-amber-200 bg-amber-50 text-amber-800"
+              : "border-slate-200 text-slate-700 hover:border-slate-300"
+        }`}
+        title="Change requirement or call response"
+      >
+        <option value="">Select response...</option>
+        {currentValue && !isPreset && (
+          <option value={currentValue}>{currentValue}</option>
+        )}
+        {OPERATOR_RESPONSE_OPTIONS.map((opt) => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+      </select>
+    );
+  };
 
   // Quick Direct Status Change (No page navigation needed)
   const handleQuickStatusChange = async (leadId, newStatus) => {
@@ -2942,8 +3010,8 @@ export default function LeadsDashboardPage() {
                                 <span className="text-slate-400 font-medium">
                                   Requirement:
                                 </span>
-                                <div className="text-right truncate max-w-50">
-                                  {renderRequirementBadge(lead.requirement)}
+                                <div className="text-right max-w-50">
+                                  {renderRequirementDropdown(lead)}
                                 </div>
                               </div>
 
@@ -3271,7 +3339,7 @@ export default function LeadsDashboardPage() {
                                 {/* Requirement */}
                                 <td className="px-3 py-3.5 whitespace-nowrap">
                                   <div>
-                                    {renderRequirementBadge(lead.requirement)}
+                                    {renderRequirementDropdown(lead)}
                                     {Number(
                                       lead.printingRequirement?.quantity,
                                     ) > 0 && (
@@ -4789,9 +4857,36 @@ export default function LeadsDashboardPage() {
               </div>
 
               <div>
-                <label className="text-slate-700 font-semibold block mb-1">
-                  Printing Requirement
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="text-slate-700 font-semibold">
+                    Printing Requirement / Response
+                  </label>
+                  <select
+                    value={
+                      OPERATOR_RESPONSE_OPTIONS.includes(
+                        (quickEditForm.requirement || "").trim(),
+                      )
+                        ? quickEditForm.requirement.trim()
+                        : ""
+                    }
+                    onChange={(e) => {
+                      if (e.target.value) {
+                        setQuickEditForm({
+                          ...quickEditForm,
+                          requirement: e.target.value,
+                        });
+                      }
+                    }}
+                    className="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                  >
+                    <option value="">Quick response...</option>
+                    {OPERATOR_RESPONSE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <input
                   type="text"
                   value={quickEditForm.requirement}
@@ -4801,6 +4896,7 @@ export default function LeadsDashboardPage() {
                       requirement: e.target.value,
                     })
                   }
+                  placeholder="Type printing requirement or pick a quick response"
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800"
                 />
               </div>

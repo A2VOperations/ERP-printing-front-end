@@ -6,6 +6,7 @@ import Link from "next/link";
 import Sidebar from "@/app/components/sidebar";
 import Navbar from "@/app/components/navbar";
 import { api } from "@/lib/api";
+import { OPERATOR_RESPONSE_OPTIONS } from "@/lib/operatorResponseOptions";
 import CreateCommercialOrderModal from "@/app/components/commercial/CreateCommercialOrderModal";
 import JobCardModal from "@/app/components/commercial/JobCardModal";
 import {
@@ -2102,20 +2103,58 @@ export default function LeadDetailPage() {
                     </td>
                   </tr>
 
-                  {/* Row 5: Notes (Optional) */}
-                  {lead.notes && (
-                    <tr>
-                      <th className="bg-amber-50 text-amber-900 font-bold text-sm uppercase tracking-wider px-3.5 py-2 border border-slate-200 text-left">
-                        Operator Note
-                      </th>
-                      <td
-                        colSpan={5}
-                        className="px-3.5 py-2 bg-amber-50/50 border border-slate-200 text-sm font-medium text-amber-950 leading-relaxed"
-                      >
-                        {lead.notes}
-                      </td>
-                    </tr>
-                  )}
+                  {/* Row 5: Operator Note with Quick Response Dropdown */}
+                  <tr>
+                    <th className="bg-amber-50 text-amber-900 font-bold text-sm uppercase tracking-wider px-3.5 py-2 border border-slate-200 text-left">
+                      Operator Note
+                    </th>
+                    <td
+                      colSpan={5}
+                      className="px-3.5 py-2 bg-amber-50/50 border border-slate-200 text-sm font-medium text-amber-950 leading-relaxed"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <span className={lead.notes ? "text-amber-950" : "text-slate-400 italic"}>
+                          {lead.notes || "No operator note yet"}
+                        </span>
+                        <select
+                          value={
+                            OPERATOR_RESPONSE_OPTIONS.includes(
+                              (lead.notes || "").trim(),
+                            )
+                              ? (lead.notes || "").trim()
+                              : ""
+                          }
+                          onChange={async (e) => {
+                            const selected = e.target.value;
+                            if (!selected || !lead?._id) return;
+                            const previousNotes = lead.notes || "";
+                            setLead((prev) =>
+                              prev ? { ...prev, notes: selected } : prev,
+                            );
+                            try {
+                              await api.put(`/leads/${lead._id}`, {
+                                notes: selected,
+                              });
+                            } catch (err) {
+                              console.error("Failed to update operator note:", err);
+                              setLead((prev) =>
+                                prev ? { ...prev, notes: previousNotes } : prev,
+                              );
+                            }
+                          }}
+                          className="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-indigo-500 shadow-2xs"
+                          title="Change operator note / call response"
+                        >
+                          <option value="">Change response...</option>
+                          {OPERATOR_RESPONSE_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -5404,15 +5443,43 @@ export default function LeadDetailPage() {
               </div>
 
               <div>
-                <label className="text-slate-700 font-semibold block mb-1">
-                  Printing Requirement
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="text-slate-700 font-semibold">
+                    Printing Requirement / Response
+                  </label>
+                  <select
+                    value={
+                      OPERATOR_RESPONSE_OPTIONS.includes(
+                        (editForm.requirement || "").trim(),
+                      )
+                        ? editForm.requirement.trim()
+                        : ""
+                    }
+                    onChange={(e) => {
+                      if (e.target.value) {
+                        setEditForm({
+                          ...editForm,
+                          requirement: e.target.value,
+                        });
+                      }
+                    }}
+                    className="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                  >
+                    <option value="">Quick response...</option>
+                    {OPERATOR_RESPONSE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <textarea
                   rows={2}
                   value={editForm.requirement ?? ""}
                   onChange={(e) =>
                     setEditForm({ ...editForm, requirement: e.target.value })
                   }
+                  placeholder="Type printing requirement or pick a quick response"
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800"
                 />
               </div>
