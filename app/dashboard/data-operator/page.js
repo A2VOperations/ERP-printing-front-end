@@ -719,45 +719,18 @@ export default function DataOperatorPage() {
     setIsPanningModal(false);
   }, [showPreviewModal]);
 
-  // Photo queue (persisted in localStorage)
-  const [photosQueue, setPhotosQueue] = useState(() => {
-    if (typeof window !== "undefined") {
-      try {
-        // Clean up legacy storage if present
-        localStorage.removeItem("data_operator_photos_queue");
-        const saved = localStorage.getItem("data_operator_photos_queue_v2");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          return Array.isArray(parsed) ? parsed : [];
-        }
-      } catch (e) {
-        console.warn("Could not load photos queue:", e);
-      }
-    }
-    return [];
-  });
+  // Photo queue (in-memory only — never persisted in localStorage)
+  const [photosQueue, setPhotosQueue] = useState([]);
 
+  // Clean up any legacy photo queue entries left in localStorage
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
-        const serializable = photosQueue.map((p) => ({
-          id: p.id,
-          fileName: p.fileName,
-          previewUrl: p.previewUrl,
-          uploadedUrl: p.uploadedUrl || p.previewUrl,
-          isUploadedToCloudinary: !!p.isUploadedToCloudinary,
-          fileSize: p.fileSize,
-          uploadDate: p.uploadDate,
-        }));
-        localStorage.setItem(
-          "data_operator_photos_queue_v2",
-          JSON.stringify(serializable),
-        );
-      } catch (e) {
-        console.warn("Could not save photos queue:", e);
-      }
+        localStorage.removeItem("data_operator_photos_queue");
+        localStorage.removeItem("data_operator_photos_queue_v2");
+      } catch (e) {}
     }
-  }, [photosQueue]);
+  }, []);
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -1474,6 +1447,7 @@ export default function DataOperatorPage() {
       } catch (e) {}
     }
     setPhotosQueue([]);
+    setSelectedPhotosList([]);
     setCurrentIndex(0);
     showToast("All pending photos cleared from queue", "success");
   };
@@ -1551,14 +1525,6 @@ export default function DataOperatorPage() {
       }
     }
 
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(
-          "data_operator_photos_queue_v2",
-          JSON.stringify(reseqQueue),
-        );
-      } catch (e) {}
-    }
     showToast(
       `Re-sequenced batch: ${reseqSelected[0]?.serialTag || "IMG-001"} to ${reseqSelected[reseqSelected.length - 1]?.serialTag || "IMG-..."}`,
       "success",
@@ -1596,14 +1562,6 @@ export default function DataOperatorPage() {
       const filtered = prev.filter((_, idx) => idx !== indexToDelete);
       return resequencePhotoList(filtered);
     });
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(
-          "data_operator_photos_queue_v2",
-          JSON.stringify(resequenced),
-        );
-      } catch (e) {}
-    }
     if (resequenced.length === 0) {
       setCurrentIndex(0);
     } else {
@@ -1623,14 +1581,6 @@ export default function DataOperatorPage() {
         (item) => item.id !== idToRemove && `sel_${item.id}` !== idToRemove,
       );
       const resequenced = resequencePhotoList(filtered);
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.setItem(
-            "data_operator_photos_queue_v2",
-            JSON.stringify(resequenced),
-          );
-        } catch (e) {}
-      }
       return resequenced;
     });
     showToast("Photo removed and remaining images re-sequenced", "info");
@@ -1814,14 +1764,6 @@ export default function DataOperatorPage() {
 
     setPhotosQueue(updatedQueue);
     setSelectedPhotosList(updatedSelected);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(
-          "data_operator_photos_queue_v2",
-          JSON.stringify(updatedQueue),
-        );
-      } catch (e) {}
-    }
     setIsUploadingToCloudinary(false);
     setUploadProgressText("");
 
@@ -2026,18 +1968,36 @@ export default function DataOperatorPage() {
         (_, idx) => idx !== currentIndex,
       );
       setPhotosQueue(remainingQueue);
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.setItem(
-            "data_operator_photos_queue_v2",
-            JSON.stringify(remainingQueue),
-          );
-        } catch (e) {}
-      }
+
+      // Remove the assigned lead's photo from Step 2 staging list as well
+      setSelectedPhotosList((prev) =>
+        prev.filter((item) => {
+          if (!currentItem) return true;
+          if (item.id && currentItem.id && item.id === currentItem.id) {
+            return false;
+          }
+          if (
+            finalPhotoUrl &&
+            (item.previewUrl === finalPhotoUrl ||
+              item.uploadedUrl === finalPhotoUrl)
+          ) {
+            return false;
+          }
+          if (
+            currentItem.previewUrl &&
+            item.previewUrl === currentItem.previewUrl
+          ) {
+            return false;
+          }
+          return true;
+        }),
+      );
 
       if (remainingQueue.length > 0) {
         const nextIdx = Math.min(currentIndex, remainingQueue.length - 1);
         selectPhotoItem(nextIdx, remainingQueue);
+      } else {
+        setCurrentIndex(0);
       }
 
       setDuplicateModal({
