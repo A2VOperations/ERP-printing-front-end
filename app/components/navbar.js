@@ -166,11 +166,6 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
   const [showMessages, setShowMessages] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
 
-  // Dynamic Notifications & Messages State
-  const [notifications, setNotifications] = useState([]);
-  const [threads, setThreads] = useState([]);
-  const [unreadMessageCount, setUnreadMessageCount] = useState(0);
-
   // Incoming Assigned Leads State & Notification Bar
   const [assignedInboxCount, setAssignedInboxCount] = useState(0);
   const [assignedLeads, setAssignedLeads] = useState([]);

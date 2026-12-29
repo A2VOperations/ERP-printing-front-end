@@ -61,36 +61,206 @@ import {
   Hash,
 } from "lucide-react";
 
-// Celebration Particle Coordinates & Styling for 360° Happiness Blast
+// Confetti particle positions and styles
 const CELEBRATION_PARTICLES = [
-  { id: 1, x: "55px", y: "-15px", r: "85deg", color: "bg-amber-400", size: "w-2.5 h-1.5", delay: "0s" },
-  { id: 2, x: "42px", y: "45px", r: "190deg", color: "bg-rose-500", size: "w-2 h-2 rounded-full", delay: "0.08s" },
-  { id: 3, x: "-12px", y: "60px", r: "140deg", color: "bg-emerald-400", size: "w-3 h-1.5", delay: "0.14s" },
-  { id: 4, x: "-52px", y: "36px", r: "310deg", color: "bg-sky-400", size: "w-2 h-2", delay: "0.04s" },
-  { id: 5, x: "-62px", y: "-8px", r: "160deg", color: "bg-purple-500", size: "w-2.5 h-1.5", delay: "0.18s" },
-  { id: 6, x: "-40px", y: "-50px", r: "75deg", color: "bg-amber-300", size: "w-2 h-2 rounded-full", delay: "0.06s" },
-  { id: 7, x: "8px", y: "-62px", r: "260deg", color: "bg-emerald-500", size: "w-3 h-1", delay: "0.16s" },
-  { id: 8, x: "48px", y: "-46px", r: "135deg", color: "bg-pink-500", size: "w-2 h-2", delay: "0.10s" },
-  { id: 9, x: "65px", y: "15px", r: "220deg", color: "bg-orange-500", size: "w-2.5 h-1.5", delay: "0.22s" },
-  { id: 10, x: "-26px", y: "-65px", r: "45deg", color: "bg-indigo-400", size: "w-2 h-2", delay: "0.20s" },
-  { id: 11, x: "24px", y: "62px", r: "170deg", color: "bg-amber-500", size: "w-3 h-1.5", delay: "0.26s" },
-  { id: 12, x: "-60px", y: "-32px", r: "290deg", color: "bg-teal-400", size: "w-2 h-2 rounded-full", delay: "0.12s" },
-  { id: 13, x: "30px", y: "-55px", r: "110deg", color: "bg-rose-400", size: "w-2.5 h-1", delay: "0.24s" },
-  { id: 14, x: "-48px", y: "-15px", r: "200deg", color: "bg-yellow-400", size: "w-2 h-2", delay: "0.05s" },
-  { id: 15, x: "60px", y: "-35px", r: "155deg", color: "bg-cyan-400", size: "w-2.5 h-1.5", delay: "0.17s" },
-  { id: 16, x: "-35px", y: "55px", r: "235deg", color: "bg-fuchsia-400", size: "w-2 h-2", delay: "0.21s" },
+  {
+    id: 1,
+    x: "55px",
+    y: "-15px",
+    r: "85deg",
+    color: "bg-amber-400",
+    size: "w-2.5 h-1.5",
+    delay: "0s",
+  },
+  {
+    id: 2,
+    x: "42px",
+    y: "45px",
+    r: "190deg",
+    color: "bg-rose-500",
+    size: "w-2 h-2 rounded-full",
+    delay: "0.08s",
+  },
+  {
+    id: 3,
+    x: "-12px",
+    y: "60px",
+    r: "140deg",
+    color: "bg-emerald-400",
+    size: "w-3 h-1.5",
+    delay: "0.14s",
+  },
+  {
+    id: 4,
+    x: "-52px",
+    y: "36px",
+    r: "310deg",
+    color: "bg-sky-400",
+    size: "w-2 h-2",
+    delay: "0.04s",
+  },
+  {
+    id: 5,
+    x: "-62px",
+    y: "-8px",
+    r: "160deg",
+    color: "bg-purple-500",
+    size: "w-2.5 h-1.5",
+    delay: "0.18s",
+  },
+  {
+    id: 6,
+    x: "-40px",
+    y: "-50px",
+    r: "75deg",
+    color: "bg-amber-300",
+    size: "w-2 h-2 rounded-full",
+    delay: "0.06s",
+  },
+  {
+    id: 7,
+    x: "8px",
+    y: "-62px",
+    r: "260deg",
+    color: "bg-emerald-500",
+    size: "w-3 h-1",
+    delay: "0.16s",
+  },
+  {
+    id: 8,
+    x: "48px",
+    y: "-46px",
+    r: "135deg",
+    color: "bg-pink-500",
+    size: "w-2 h-2",
+    delay: "0.10s",
+  },
+  {
+    id: 9,
+    x: "65px",
+    y: "15px",
+    r: "220deg",
+    color: "bg-orange-500",
+    size: "w-2.5 h-1.5",
+    delay: "0.22s",
+  },
+  {
+    id: 10,
+    x: "-26px",
+    y: "-65px",
+    r: "45deg",
+    color: "bg-indigo-400",
+    size: "w-2 h-2",
+    delay: "0.20s",
+  },
+  {
+    id: 11,
+    x: "24px",
+    y: "62px",
+    r: "170deg",
+    color: "bg-amber-500",
+    size: "w-3 h-1.5",
+    delay: "0.26s",
+  },
+  {
+    id: 12,
+    x: "-60px",
+    y: "-32px",
+    r: "290deg",
+    color: "bg-teal-400",
+    size: "w-2 h-2 rounded-full",
+    delay: "0.12s",
+  },
+  {
+    id: 13,
+    x: "30px",
+    y: "-55px",
+    r: "110deg",
+    color: "bg-rose-400",
+    size: "w-2.5 h-1",
+    delay: "0.24s",
+  },
+  {
+    id: 14,
+    x: "-48px",
+    y: "-15px",
+    r: "200deg",
+    color: "bg-yellow-400",
+    size: "w-2 h-2",
+    delay: "0.05s",
+  },
+  {
+    id: 15,
+    x: "60px",
+    y: "-35px",
+    r: "155deg",
+    color: "bg-cyan-400",
+    size: "w-2.5 h-1.5",
+    delay: "0.17s",
+  },
+  {
+    id: 16,
+    x: "-35px",
+    y: "55px",
+    r: "235deg",
+    color: "bg-fuchsia-400",
+    size: "w-2 h-2",
+    delay: "0.21s",
+  },
 ];
 
 const CELEBRATION_STARS = [
-  { id: "s1", text: "✦", x: "40px", y: "-38px", color: "text-amber-400", delay: "0.05s" },
-  { id: "s2", text: "★", x: "-45px", y: "-36px", color: "text-yellow-300", delay: "0.12s" },
-  { id: "s3", text: "✦", x: "44px", y: "32px", color: "text-emerald-400", delay: "0.18s" },
-  { id: "s4", text: "✧", x: "-38px", y: "40px", color: "text-rose-400", delay: "0.10s" },
-  { id: "s5", text: "★", x: "0px", y: "-52px", color: "text-orange-400", delay: "0.15s" },
-  { id: "s6", text: "✧", x: "-55px", y: "2px", color: "text-purple-400", delay: "0.25s" },
+  {
+    id: "s1",
+    text: "✦",
+    x: "40px",
+    y: "-38px",
+    color: "text-amber-400",
+    delay: "0.05s",
+  },
+  {
+    id: "s2",
+    text: "★",
+    x: "-45px",
+    y: "-36px",
+    color: "text-yellow-300",
+    delay: "0.12s",
+  },
+  {
+    id: "s3",
+    text: "✦",
+    x: "44px",
+    y: "32px",
+    color: "text-emerald-400",
+    delay: "0.18s",
+  },
+  {
+    id: "s4",
+    text: "✧",
+    x: "-38px",
+    y: "40px",
+    color: "text-rose-400",
+    delay: "0.10s",
+  },
+  {
+    id: "s5",
+    text: "★",
+    x: "0px",
+    y: "-52px",
+    color: "text-orange-400",
+    delay: "0.15s",
+  },
+  {
+    id: "s6",
+    text: "✧",
+    x: "-55px",
+    y: "2px",
+    color: "text-purple-400",
+    delay: "0.25s",
+  },
 ];
 
-// 5-Second Celebration Canvas Confetti Engine (Hardware-Accelerated 360° Blast)
+// Canvas confetti animation (runs for 5 seconds)
 function CelebrationConfettiCanvas({ active }) {
   const canvasRef = useRef(null);
 
@@ -106,8 +276,15 @@ function CelebrationConfettiCanvas({ active }) {
     const height = (canvas.height = rect.height || 280);
 
     const colors = [
-      "#F95721", "#10B981", "#F59E0B", "#F95721",
-      "#EC4899", "#8B5CF6", "#EAB308", "#06B6D4", "#EF4444"
+      "#F95721",
+      "#10B981",
+      "#F59E0B",
+      "#F95721",
+      "#EC4899",
+      "#8B5CF6",
+      "#EAB308",
+      "#06B6D4",
+      "#EF4444",
     ];
 
     const originX = width / 2;
@@ -129,7 +306,12 @@ function CelebrationConfettiCanvas({ active }) {
           rotationSpeed: (Math.random() - 0.5) * 14,
           gravity: 0.22,
           drag: 0.95,
-          shape: Math.random() > 0.4 ? "rect" : Math.random() > 0.5 ? "circle" : "star",
+          shape:
+            Math.random() > 0.4
+              ? "rect"
+              : Math.random() > 0.5
+                ? "circle"
+                : "star",
         });
       }
       return arr;
@@ -172,7 +354,8 @@ function CelebrationConfettiCanvas({ active }) {
     const loop = () => {
       const elapsed = Date.now() - startTime;
       ctx.clearRect(0, 0, width, height);
-      const alpha = elapsed > 4200 ? Math.max(0, 1 - (elapsed - 4200) / 800) : 1;
+      const alpha =
+        elapsed > 4200 ? Math.max(0, 1 - (elapsed - 4200) / 800) : 1;
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
@@ -226,7 +409,148 @@ function CelebrationConfettiCanvas({ active }) {
   );
 }
 
-// Real-time Data Operator Hub (Dynamic Data)
+// Reusable Sales Executive avatar with graceful fallback to initials
+function ExecutiveAvatar({ src, name, initials, sizeClass = "w-6 h-6", bgClass = "bg-rose-500", textClass = "text-[10px]" }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+
+  const displayInitials = (initials || name || "SE")
+    .replace(/\s*\(Sales Executive\)\s*$/i, "")
+    .trim()
+    .slice(0, 2)
+    .toUpperCase();
+
+  if (src && failedSrc !== src) {
+    return (
+      <span
+        className={`${sizeClass} rounded-full overflow-hidden shrink-0 inline-flex items-center justify-center border border-slate-200/80 bg-slate-100`}
+      >
+        <img
+          src={src}
+          alt={name || "Sales Executive"}
+          className="w-full h-full object-cover"
+          onError={() => setFailedSrc(src)}
+        />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`${sizeClass} rounded-full ${bgClass} text-white font-bold ${textClass} flex items-center justify-center shrink-0`}
+    >
+      {displayInitials}
+    </span>
+  );
+}
+
+// Reusable pagination bar for Data Operator leads tables
+function LeadsPaginationBar({
+  currentPage,
+  totalItems,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  pageSizeOptions = [5, 10, 20, 50],
+}) {
+  if (totalItems === 0) return null;
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIdx = (safePage - 1) * pageSize + 1;
+  const endIdx = Math.min(safePage * pageSize, totalItems);
+
+  const getPageNumbers = () => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages = [1];
+    if (safePage > 3) pages.push("ellipsis-left");
+    const rangeStart = Math.max(2, safePage - 1);
+    const rangeEnd = Math.min(totalPages - 1, safePage + 1);
+    for (let i = rangeStart; i <= rangeEnd; i++) pages.push(i);
+    if (safePage < totalPages - 2) pages.push("ellipsis-right");
+    pages.push(totalPages);
+    return pages;
+  };
+
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 mt-4 border-t border-slate-100 text-xs">
+      <div className="flex items-center gap-3 text-slate-500">
+        <span>
+          Showing{" "}
+          <span className="font-bold text-slate-800">{startIdx}</span>–
+          <span className="font-bold text-slate-800">{endIdx}</span> of{" "}
+          <span className="font-bold text-slate-800">{totalItems}</span>{" "}
+          {totalItems === 1 ? "lead" : "leads"}
+        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-slate-400">Rows:</span>
+          <select
+            value={pageSize}
+            onChange={(e) => {
+              onPageSizeChange(Number(e.target.value));
+              onPageChange(1);
+            }}
+            className="bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#F95721] cursor-pointer"
+          >
+            {pageSizeOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1 self-start sm:self-auto">
+        <button
+          type="button"
+          onClick={() => onPageChange(safePage - 1)}
+          disabled={safePage <= 1}
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          aria-label="Previous page"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Prev</span>
+        </button>
+
+        {getPageNumbers().map((p) =>
+          typeof p === "string" ? (
+            <span key={p} className="px-1.5 text-slate-400 select-none">
+              …
+            </span>
+          ) : (
+            <button
+              key={p}
+              type="button"
+              onClick={() => onPageChange(p)}
+              className={`min-w-[28px] h-7 px-2 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                p === safePage
+                  ? "bg-[#F95721] text-white border border-[#F95721] shadow-2xs"
+                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              {p}
+            </button>
+          ),
+        )}
+
+        <button
+          type="button"
+          onClick={() => onPageChange(safePage + 1)}
+          disabled={safePage >= totalPages}
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          aria-label="Next page"
+        >
+          <span className="hidden sm:inline">Next</span>
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Data Operator dashboard state
 
 export default function DataOperatorPage() {
   const router = useRouter();
@@ -258,6 +582,9 @@ export default function DataOperatorPage() {
                   : "dashboard";
 
   const setCurrentView = (v) => {
+    if (v !== "leads") {
+      setShowLeadCreatedSuccess(false);
+    }
     setInternalView(v);
     const targetUrl =
       v === "dashboard"
@@ -272,7 +599,7 @@ export default function DataOperatorPage() {
   const [isUploadingToCloudinary, setIsUploadingToCloudinary] = useState(false);
   const [uploadProgressText, setUploadProgressText] = useState("");
 
-  // Synchronize uploadStep with current view and URL parameters
+  // Sync uploadStep with current view and URL parameters
   useEffect(() => {
     if (currentView === "photos") {
       const stepParam = searchParams.get("step");
@@ -295,6 +622,12 @@ export default function DataOperatorPage() {
   const [leadsFilterZone, setLeadsFilterZone] = useState("ALL");
   const [leadsSearchQuery, setLeadsSearchQuery] = useState("");
   const [leadsFilterDate, setLeadsFilterDate] = useState("");
+
+  // Pagination state for Dashboard "Recent Entries" and "My Created Leads"
+  const [recentPage, setRecentPage] = useState(1);
+  const [recentPageSize, setRecentPageSize] = useState(10);
+  const [myLeadsPage, setMyLeadsPage] = useState(1);
+  const [myLeadsPageSize, setMyLeadsPageSize] = useState(10);
 
   // Filter state for Area / Zone Status (Market Coverage)
   const [coverageFilterArea, setCoverageFilterArea] = useState("ALL");
@@ -336,7 +669,7 @@ export default function DataOperatorPage() {
       window.removeEventListener("crm:avatar-updated", handleAvatarSync);
   }, []);
 
-  // Dynamic Session Tracking
+  // Session tracking
   const [loginTime] = useState(() =>
     new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
   );
@@ -386,7 +719,7 @@ export default function DataOperatorPage() {
     setIsPanningModal(false);
   }, [showPreviewModal]);
 
-  // Photos Queue for Conversion (Persisted dynamically in localStorage across browser sessions)
+  // Photo queue (persisted in localStorage)
   const [photosQueue, setPhotosQueue] = useState(() => {
     if (typeof window !== "undefined") {
       try {
@@ -428,13 +761,14 @@ export default function DataOperatorPage() {
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Recent Entries Ledger (Populated dynamically from backend / current session)
+  // Recent entries (loaded from backend and current session)
   const [recentEntries, setRecentEntries] = useState([]);
 
   // Newly Created Lead for Screen 4 (Screenshot 4) - only set upon creation in this session
   const [lastCreatedLead, setLastCreatedLead] = useState(null);
+  const [showLeadCreatedSuccess, setShowLeadCreatedSuccess] = useState(false);
 
-  // 5-Second Celebration Blast State
+  // Confetti animation state
   const [showCelebrationBlast, setShowCelebrationBlast] = useState(false);
   const celebrationTimerRef = useRef(null);
 
@@ -462,7 +796,8 @@ export default function DataOperatorPage() {
     setShowCelebrationBlast(false);
     setTimeout(() => {
       setShowCelebrationBlast(true);
-      if (celebrationTimerRef.current) clearTimeout(celebrationTimerRef.current);
+      if (celebrationTimerRef.current)
+        clearTimeout(celebrationTimerRef.current);
       celebrationTimerRef.current = setTimeout(() => {
         setShowCelebrationBlast(false);
       }, 5000);
@@ -471,22 +806,67 @@ export default function DataOperatorPage() {
 
   useEffect(() => {
     return () => {
-      if (celebrationTimerRef.current) clearTimeout(celebrationTimerRef.current);
+      if (celebrationTimerRef.current)
+        clearTimeout(celebrationTimerRef.current);
     };
   }, []);
 
-  // Auto-trigger 5s celebration blast whenever entering View 4 (My Created Leads / Lead Created)
+  // Trigger confetti for 5s only when a lead was just created
   useEffect(() => {
-    if (currentView === "leads") {
+    if (currentView === "leads" && showLeadCreatedSuccess) {
       triggerCelebrationBlast();
     }
-  }, [currentView]);
+  }, [currentView, showLeadCreatedSuccess]);
 
   // Reference Data: Areas & Sales Reps
   const [areas, setAreas] = useState([]);
   const [salesReps, setSalesReps] = useState([]);
 
-  // Batch Ingestion Form State
+  const resolveSalesRepAvatar = (repId, repName, directAvatar = null) => {
+    if (directAvatar) return directAvatar;
+    if (repId) {
+      const byId = salesReps.find(
+        (u) => String(u._id || u.id) === String(repId),
+      );
+      if (byId?.avatarUrl || byId?.profileImage) {
+        return byId.avatarUrl || byId.profileImage;
+      }
+    }
+    if (repName) {
+      const normalized = String(repName)
+        .replace(/\s*\(Sales Executive\)\s*$/i, "")
+        .trim()
+        .toLowerCase();
+      if (normalized && normalized !== "unassigned" && normalized !== "sales executive") {
+        const byName = salesReps.find(
+          (u) => (u.name || "").trim().toLowerCase() === normalized,
+        );
+        if (byName?.avatarUrl || byName?.profileImage) {
+          return byName.avatarUrl || byName.profileImage;
+        }
+      }
+    }
+    if (typeof window !== "undefined") {
+      try {
+        const directory = JSON.parse(
+          localStorage.getItem("crm_user_avatars") || "{}",
+        );
+        if (repId && directory[String(repId)]) return directory[String(repId)];
+        if (repName) {
+          const normalized = String(repName)
+            .replace(/\s*\(Sales Executive\)\s*$/i, "")
+            .trim()
+            .toLowerCase();
+          if (normalized && directory[normalized]) return directory[normalized];
+        }
+      } catch {
+        // ignore storage parse errors
+      }
+    }
+    return null;
+  };
+
+  // Batch upload form state
   const [batchAreaId, setBatchAreaId] = useState("");
   const uploadPageFileInputRef = useRef(null);
 
@@ -498,7 +878,7 @@ export default function DataOperatorPage() {
   const imageDragStartRef = useRef({ x: 0, y: 0 });
   const imageViewerRef = useRef(null);
 
-  // Extraction Form Data (Initialized cleanly without dummy placeholder strings)
+  // Lead extraction form data
   const [formData, setFormData] = useState({
     businessName: "",
     ownerName: "",
@@ -515,7 +895,7 @@ export default function DataOperatorPage() {
     remark: "",
   });
 
-  // Dynamic Metrics computed purely from live database data
+  // Dashboard metrics from database leads
   const totalLeadsCreated = recentEntries.length;
   const totalLeadsAssigned = recentEntries.filter(
     (e) => e.assignedToName && e.assignedToName !== "Unassigned",
@@ -533,7 +913,7 @@ export default function DataOperatorPage() {
 
   const avgEntryTimeStr = totalLeadsCreated > 0 ? "3m 15s" : "0m";
 
-  // Dynamic Hourly Distribution for Time Analysis
+  // Hourly lead distribution
   const hourlyAnalysis = useMemo(() => {
     const hours = [
       "9AM",
@@ -591,7 +971,7 @@ export default function DataOperatorPage() {
     }));
   }, [recentEntries]);
 
-  // Dynamic Lead Statistics for Donut Chart
+  // Lead status counts for donut chart
   const leadStats = useMemo(() => {
     const total = recentEntries.length;
     if (total === 0) {
@@ -622,7 +1002,7 @@ export default function DataOperatorPage() {
     };
   }, [recentEntries]);
 
-  // Dynamic Upload Summary for Screen 2
+  // Upload summary for Step 2
   const uploadStats = useMemo(() => {
     const total = selectedPhotosList.length;
     const valid = selectedPhotosList.filter((p) => !p.isInvalid).length;
@@ -641,7 +1021,7 @@ export default function DataOperatorPage() {
     return { total, valid, invalid, sizeStr };
   }, [selectedPhotosList]);
 
-  // Dynamic Area and Zone Coverage based purely on Admin-created areas from database
+  // Area and zone coverage from database
   const coverageList = useMemo(() => {
     if (!areas || areas.length === 0) {
       return [];
@@ -704,6 +1084,8 @@ export default function DataOperatorPage() {
           zone: zoneName,
           zoneCode: z.code || "",
           assignedRep: repName,
+          assignedRepId: repId || "",
+          assignedRepAvatar: repUser?.avatarUrl || repUser?.profileImage || null,
           assignedRepEmail: repUser?.email || "sales@a2vprints.com",
           leads: `${totalCaptured} / ${baseTarget}`,
           totalCaptured,
@@ -749,7 +1131,7 @@ export default function DataOperatorPage() {
     coverageSearchQuery,
   ]);
 
-  // Nearby businesses for Review Screen derived dynamically from database
+  // Nearby businesses from database
   const nearbyBusinesses = useMemo(() => {
     if (!formData.area && !formData.zone) return [];
     return recentEntries
@@ -907,7 +1289,10 @@ export default function DataOperatorPage() {
           zone: l.zone || "General Zone",
           categoryLabel: l.businessCategory || "General Store",
           categoryColor: "bg-orange-50 text-orange-700 border-orange-200",
+          assignedToId: l.assignedToId?._id || l.assignedToId?.id || "",
           assignedToName: l.assignedToId?.name || "Unassigned",
+          assignedToAvatar:
+            l.assignedToId?.avatarUrl || l.assignedToId?.profileImage || null,
           assignedToInitials: (l.assignedToId?.name || "UN")
             .slice(0, 2)
             .toUpperCase(),
@@ -943,7 +1328,10 @@ export default function DataOperatorPage() {
             const updated = Math.max(prev, maxDbSerial);
             if (typeof window !== "undefined") {
               try {
-                localStorage.setItem("data_operator_last_serial_index", String(updated));
+                localStorage.setItem(
+                  "data_operator_last_serial_index",
+                  String(updated),
+                );
               } catch (e) {}
             }
             return updated;
@@ -961,7 +1349,9 @@ export default function DataOperatorPage() {
                 categoryLabel: first.categoryLabel,
                 area: first.area,
                 zone: first.zone,
+                assignedToId: first.assignedToId || "",
                 assignedToName: `${first.assignedToName} (Sales Executive)`,
+                assignedToAvatar: first.assignedToAvatar || null,
                 createdByName: `${currentUser?.name || "Data Operator"} (Data Operator)`,
                 createdAt: first.createdAt,
                 photoName: "Shop Photo",
@@ -1109,7 +1499,11 @@ export default function DataOperatorPage() {
       const serialFileName = `${serialTag}${ext}`;
 
       let renamedFile = item.file;
-      if (item.file && typeof File !== "undefined" && item.file instanceof File) {
+      if (
+        item.file &&
+        typeof File !== "undefined" &&
+        item.file instanceof File
+      ) {
         try {
           renamedFile = new File([item.file], serialFileName, {
             type: item.file.type,
@@ -1149,14 +1543,20 @@ export default function DataOperatorPage() {
       setGlobalSerialCounter(endCounter);
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem("data_operator_last_serial_index", String(endCounter));
+          localStorage.setItem(
+            "data_operator_last_serial_index",
+            String(endCounter),
+          );
         } catch (e) {}
       }
     }
 
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem("data_operator_photos_queue_v2", JSON.stringify(reseqQueue));
+        localStorage.setItem(
+          "data_operator_photos_queue_v2",
+          JSON.stringify(reseqQueue),
+        );
       } catch (e) {}
     }
     showToast(
@@ -1172,7 +1572,10 @@ export default function DataOperatorPage() {
       setGlobalSerialCounter(newLastIndex);
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem("data_operator_last_serial_index", String(newLastIndex));
+          localStorage.setItem(
+            "data_operator_last_serial_index",
+            String(newLastIndex),
+          );
         } catch (e) {}
       }
       showToast(
@@ -1195,7 +1598,10 @@ export default function DataOperatorPage() {
     });
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem("data_operator_photos_queue_v2", JSON.stringify(resequenced));
+        localStorage.setItem(
+          "data_operator_photos_queue_v2",
+          JSON.stringify(resequenced),
+        );
       } catch (e) {}
     }
     if (resequenced.length === 0) {
@@ -1219,7 +1625,10 @@ export default function DataOperatorPage() {
       const resequenced = resequencePhotoList(filtered);
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem("data_operator_photos_queue_v2", JSON.stringify(resequenced));
+          localStorage.setItem(
+            "data_operator_photos_queue_v2",
+            JSON.stringify(resequenced),
+          );
         } catch (e) {}
       }
       return resequenced;
@@ -1244,9 +1653,10 @@ export default function DataOperatorPage() {
     const newItems = files.map((file, idx) => {
       const seq = baseIndex + idx + 1;
       const serialTag = `IMG-${String(seq).padStart(3, "0")}`;
-      const ext = file.name && file.name.includes(".")
-        ? file.name.slice(file.name.lastIndexOf(".")).toLowerCase()
-        : ".jpg";
+      const ext =
+        file.name && file.name.includes(".")
+          ? file.name.slice(file.name.lastIndexOf(".")).toLowerCase()
+          : ".jpg";
       const serialFileName = `${serialTag}${ext}`;
 
       let renamedFile = file;
@@ -1284,7 +1694,10 @@ export default function DataOperatorPage() {
     setGlobalSerialCounter(newCounter);
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem("data_operator_last_serial_index", String(newCounter));
+        localStorage.setItem(
+          "data_operator_last_serial_index",
+          String(newCounter),
+        );
       } catch (e) {}
     }
 
@@ -1503,7 +1916,7 @@ export default function DataOperatorPage() {
         }
       }
 
-      // Safeguard: Never save transient local blob: URLs into MongoDB
+      // Never save local blob: URLs to MongoDB
       if (finalPhotoUrl && !finalPhotoUrl.startsWith("http")) {
         finalPhotoUrl = null;
       }
@@ -1564,7 +1977,10 @@ export default function DataOperatorPage() {
         zone: formData.zone || "—",
         categoryLabel: formData.categoryLabel || "General",
         categoryColor: "bg-orange-50 text-orange-700 border-orange-200",
+        assignedToId: formData.assignedToId || "",
         assignedToName: repName,
+        assignedToAvatar:
+          dispatchedRep?.avatarUrl || dispatchedRep?.profileImage || null,
         assignedToInitials: initials,
         assignedToColor: "bg-indigo-600",
         createdAt: new Date().toLocaleTimeString([], {
@@ -1588,7 +2004,10 @@ export default function DataOperatorPage() {
         categoryLabel: formData.categoryLabel || "General",
         area: formData.area || areas[0]?.name || "—",
         zone: formData.zone || "—",
+        assignedToId: formData.assignedToId || "",
         assignedToName: `${repName} (Sales Executive)`,
+        assignedToAvatar:
+          dispatchedRep?.avatarUrl || dispatchedRep?.profileImage || null,
         createdByName: `${currentUser?.name || "Data Operator"} (Data Operator)`,
         createdAt: new Date().toLocaleDateString("en-US", {
           day: "numeric",
@@ -1633,10 +2052,11 @@ export default function DataOperatorPage() {
 
       showToast(`Lead saved to MongoDB & assigned to ${repName}!`, "success");
 
-      // Trigger 5-Second Celebration Blast of Happiness
+      // Show success confirmation only for this freshly created lead
+      setShowLeadCreatedSuccess(true);
       triggerCelebrationBlast();
 
-      // Seamlessly advance to Screen 4 (Lead Created Successfully / My Created Leads)
+      // Go to View 4 (Lead Created confirmation + created leads)
       setUploadStep(4);
       setCurrentView("leads");
     } catch (err) {
@@ -1978,12 +2398,12 @@ export default function DataOperatorPage() {
                     const res = await fetchLeadsFromDb();
                     setIsSyncing(false);
                     showToast(
-                      `Synced ${res.length} live leads from database!`,
+                      `Synced ${res.length} ${res.length === 1 ? "lead" : "leads"}.`,
                       "success",
                     );
                   }}
                   className="bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 rounded-sm px-3.5 py-2.5 flex items-center gap-2 shadow-2xs transition-colors cursor-pointer text-xs font-bold"
-                  title="Synchronize live data with MongoDB"
+                  title="Sync leads from database"
                 >
                   <RefreshCw
                     className={`w-4 h-4 text-teal-600 ${isSyncing ? "animate-spin" : ""}`}
@@ -2006,7 +2426,7 @@ export default function DataOperatorPage() {
                     Photos Received
                   </div>
                   <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate text-center">
-                    From Today&apos;s Market Visit
+                    Queue + created
                   </div>
                 </div>
               </div>
@@ -2027,8 +2447,8 @@ export default function DataOperatorPage() {
                   <div className="text-sm sm:text-base font-bold text-slate-700 mt-0.5 text-center">
                     Leads Created
                   </div>
-                  <div className="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-0.5 truncate text-center">
-                    High quality intake
+                  <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate text-center">
+                    Saved to CRM
                   </div>
                 </div>
               </div>
@@ -2052,7 +2472,7 @@ export default function DataOperatorPage() {
                     Leads Assigned
                   </div>
                   <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate text-center">
-                    Forwarded to sales
+                    Assigned to reps
                   </div>
                 </div>
               </div>
@@ -2069,7 +2489,7 @@ export default function DataOperatorPage() {
                     Pending Photos
                   </div>
                   <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate text-center">
-                    Still to be entered
+                    In queue
                   </div>
                 </div>
               </div>
@@ -2086,7 +2506,7 @@ export default function DataOperatorPage() {
                     Incomplete Leads
                   </div>
                   <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate text-center">
-                    Need review
+                    Missing phone
                   </div>
                 </div>
               </div>
@@ -2135,7 +2555,10 @@ export default function DataOperatorPage() {
               </button>
 
               <button
-                onClick={() => setCurrentView("leads")}
+                onClick={() => {
+                  setShowLeadCreatedSuccess(false);
+                  setCurrentView("leads");
+                }}
                 className="bg-white border border-slate-200/90 hover:border-orange-400 hover:shadow-xs rounded-sm p-4 transition-all flex items-center gap-3.5 text-left group min-w-0"
               >
                 <div className="w-11 h-11 rounded-sm bg-orange-50 text-[#F95721] flex items-center justify-center shrink-0">
@@ -2163,7 +2586,7 @@ export default function DataOperatorPage() {
                     Export Data
                   </div>
                   <div className="text-xs sm:text-sm text-slate-400 font-medium truncate">
-                    Download excel (Admin)
+                    Download CSV
                   </div>
                 </div>
               </button>
@@ -2180,11 +2603,13 @@ export default function DataOperatorPage() {
                       <h2 className="text-xl font-black text-slate-900">
                         Market Photos
                       </h2>
-                      <span className={`text-sm font-bold px-2 py-0.5 rounded-full border ${
-                        photosQueue.length > 0
-                          ? "text-rose-600 bg-rose-50 border-rose-200"
-                          : "text-slate-500 bg-slate-100 border-slate-200"
-                      }`}>
+                      <span
+                        className={`text-sm font-bold px-2 py-0.5 rounded-full border ${
+                          photosQueue.length > 0
+                            ? "text-rose-600 bg-rose-50 border-rose-200"
+                            : "text-slate-500 bg-slate-100 border-slate-200"
+                        }`}
+                      >
                         {photosQueue.length} Pending
                       </span>
                     </div>
@@ -2297,7 +2722,10 @@ export default function DataOperatorPage() {
                       </h2>
                     </div>
                     <button
-                      onClick={() => setCurrentView("leads")}
+                      onClick={() => {
+                        setShowLeadCreatedSuccess(false);
+                        setCurrentView("leads");
+                      }}
                       className="text-base font-bold text-[#F95721] hover:text-[#e84915] flex items-center gap-1 transition-colors"
                     >
                       <span>View All</span>
@@ -2310,26 +2738,54 @@ export default function DataOperatorPage() {
                       <thead>
                         <tr className="border-b border-slate-200/80 text-[12px] font-bold text-slate-400 uppercase tracking-wider">
                           <th className="py-2.5 px-3 whitespace-nowrap">NO</th>
-                          <th className="py-2.5 px-3 whitespace-nowrap">LEAD ID</th>
-                          <th className="py-2.5 px-3 whitespace-nowrap">BUSINESS NAME</th>
-                          <th className="py-2.5 px-3 whitespace-nowrap">AREA</th>
-                          <th className="py-2.5 px-3 whitespace-nowrap">ZONE</th>
-                          <th className="py-2.5 px-3 whitespace-nowrap">ASSIGNED TO</th>
-                          <th className="py-2.5 px-3 whitespace-nowrap">CREATED AT</th>
-                          <th className="py-2.5 px-3 whitespace-nowrap">PHOTO</th>
-                          <th className="py-2.5 px-3 text-right whitespace-nowrap">ACTIONS</th>
+                          <th className="py-2.5 px-3 whitespace-nowrap">
+                            LEAD ID
+                          </th>
+                          <th className="py-2.5 px-3 whitespace-nowrap">
+                            BUSINESS NAME
+                          </th>
+                          <th className="py-2.5 px-3 whitespace-nowrap">
+                            AREA
+                          </th>
+                          <th className="py-2.5 px-3 whitespace-nowrap">
+                            ZONE
+                          </th>
+                          <th className="py-2.5 px-3 whitespace-nowrap">
+                            ASSIGNED TO
+                          </th>
+                          <th className="py-2.5 px-3 whitespace-nowrap">
+                            CREATED AT
+                          </th>
+                          <th className="py-2.5 px-3 whitespace-nowrap">
+                            PHOTO
+                          </th>
+                          <th className="py-2.5 px-3 text-right whitespace-nowrap">
+                            ACTIONS
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
                         {recentEntries.length > 0 ? (
-                          recentEntries.map((row, idx) => (
-                            <tr
-                              key={row.id || idx}
-                              className="hover:bg-slate-50/70 transition-colors"
-                            >
-                              <td className="py-3 px-3 text-sm font-semibold text-slate-500 whitespace-nowrap">
-                                {idx + 1}
-                              </td>
+                          (() => {
+                            const safeRecentPage = Math.min(
+                              recentPage,
+                              Math.max(
+                                1,
+                                Math.ceil(recentEntries.length / recentPageSize),
+                              ),
+                            );
+                            const recentStart =
+                              (safeRecentPage - 1) * recentPageSize;
+                            return recentEntries
+                              .slice(recentStart, recentStart + recentPageSize)
+                              .map((row, idx) => (
+                                <tr
+                                  key={row.id || idx}
+                                  className="hover:bg-slate-50/70 transition-colors"
+                                >
+                                  <td className="py-3 px-3 text-sm font-semibold text-slate-500 whitespace-nowrap">
+                                    {recentStart + idx + 1}
+                                  </td>
                               <td className="py-3 px-3 text-sm font-bold text-slate-700 whitespace-nowrap">
                                 {row.leadId}
                               </td>
@@ -2344,13 +2800,18 @@ export default function DataOperatorPage() {
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap">
                                 <div className="flex items-center gap-2">
-                                  <span
-                                    className={`w-6 h-6 rounded-full ${
-                                      row.assignedToColor || "bg-rose-500"
-                                    } text-white font-bold text-[12px] flex items-center justify-center shrink-0`}
-                                  >
-                                    {row.assignedToInitials}
-                                  </span>
+                                  <ExecutiveAvatar
+                                    src={resolveSalesRepAvatar(
+                                      row.assignedToId,
+                                      row.assignedToName,
+                                      row.assignedToAvatar,
+                                    )}
+                                    name={row.assignedToName}
+                                    initials={row.assignedToInitials}
+                                    sizeClass="w-6 h-6"
+                                    bgClass={row.assignedToColor || "bg-rose-500"}
+                                    textClass="text-[12px]"
+                                  />
                                   <span className="font-semibold text-sm text-slate-800">
                                     {row.assignedToName}
                                   </span>
@@ -2388,22 +2849,31 @@ export default function DataOperatorPage() {
                                   <Eye className="w-4 h-4" />
                                 </button>
                               </td>
-                            </tr>
-                          ))
+                                </tr>
+                              ));
+                          })()
                         ) : (
                           <tr>
                             <td
                               colSpan={10}
                               className="py-8 text-center text-slate-400 text-xs"
                             >
-                              No recent lead entries recorded yet. Upload photos
-                              and create leads to populate your ledger.
+                              No leads yet. Upload a photo to create your first
+                              lead.
                             </td>
                           </tr>
                         )}
                       </tbody>
                     </table>
                   </div>
+                  <LeadsPaginationBar
+                    currentPage={recentPage}
+                    totalItems={recentEntries.length}
+                    pageSize={recentPageSize}
+                    onPageChange={setRecentPage}
+                    onPageSizeChange={setRecentPageSize}
+                    pageSizeOptions={[5, 10, 20, 50]}
+                  />
                 </div>
               </div>
 
@@ -2421,8 +2891,7 @@ export default function DataOperatorPage() {
                         <p className="text-[12px] text-slate-400 font-medium">
                           {areas.length > 0
                             ? areas.map((a) => a.name).join(", ")
-                            : "Territory Coverage"}{" "}
-                          Master Coverage
+                            : "All territories"}
                         </p>
                       </div>
                     </div>
@@ -2437,9 +2906,8 @@ export default function DataOperatorPage() {
 
                   <div className="mb-4">
                     <div className="flex items-center justify-between text-md font-bold text-slate-700 mb-1.5">
-                      <span className="flex items-center gap-1 text-slate-500">
-                        <span>↓</span> Overall Coverage ({coverageList.length}{" "}
-                        Zones)
+                      <span className="text-slate-500">
+                        Overall Coverage ({coverageList.length} Zones)
                       </span>
                       <span className="text-slate-900 font-extrabold">
                         {overallCoveragePercentage}%
@@ -2457,10 +2925,14 @@ export default function DataOperatorPage() {
                     <table className="min-w-[300px] w-full text-left text-xs">
                       <thead>
                         <tr className="border-b border-slate-100 text-[12px] font-bold text-slate-400 uppercase tracking-wider">
-                          <th className="pb-2 whitespace-nowrap">AREA / ZONE</th>
+                          <th className="pb-2 whitespace-nowrap">
+                            AREA / ZONE
+                          </th>
                           <th className="pb-2 whitespace-nowrap">REP</th>
                           <th className="pb-2 whitespace-nowrap">LEADS</th>
-                          <th className="pb-2 text-center whitespace-nowrap">COVERAGE</th>
+                          <th className="pb-2 text-center whitespace-nowrap">
+                            COVERAGE
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -2485,8 +2957,19 @@ export default function DataOperatorPage() {
                               </div>
                             </td>
                             <td className="py-2.5 text-slate-600 font-medium whitespace-nowrap">
-                              <span className="text-[12px] font-semibold bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">
-                                {item.assignedRep}
+                              <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">
+                                <ExecutiveAvatar
+                                  src={resolveSalesRepAvatar(
+                                    item.assignedRepId,
+                                    item.assignedRep,
+                                    item.assignedRepAvatar,
+                                  )}
+                                  name={item.assignedRep}
+                                  sizeClass="w-4 h-4"
+                                  bgClass="bg-rose-500"
+                                  textClass="text-[8px]"
+                                />
+                                <span>{item.assignedRep}</span>
                               </span>
                             </td>
                             <td className="py-2.5 text-slate-500 font-medium whitespace-nowrap">
@@ -2653,7 +3136,11 @@ export default function DataOperatorPage() {
                   <div className="flex items-center justify-between p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs flex-wrap gap-2">
                     <div className="flex items-center gap-2 text-rose-800 font-semibold">
                       <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                      <span>You currently have {photosQueue.length} pending photo{photosQueue.length > 1 ? "s" : ""} waiting in the queue.</span>
+                      <span>
+                        You currently have {photosQueue.length} pending photo
+                        {photosQueue.length > 1 ? "s" : ""} waiting in the
+                        queue.
+                      </span>
                     </div>
                     <button
                       type="button"
@@ -2686,8 +3173,12 @@ export default function DataOperatorPage() {
                       e.preventDefault();
                       e.stopPropagation();
                       setIsDraggingOver(false);
-                      const droppedFiles = Array.from(e.dataTransfer?.files || []).filter(
-                        (f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name),
+                      const droppedFiles = Array.from(
+                        e.dataTransfer?.files || [],
+                      ).filter(
+                        (f) =>
+                          f.type.startsWith("image/") ||
+                          /\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name),
                       );
                       if (droppedFiles.length > 0) {
                         processUploadedFiles(droppedFiles);
@@ -2730,10 +3221,14 @@ export default function DataOperatorPage() {
                       Supports: JPG, JPEG, PNG, WEBP | Max: 10MB per image
                       <div className="mt-1 text-emerald-600 font-bold flex items-center justify-center gap-1">
                         <Sparkles className="w-3.5 h-3.5" />
-                        <span>Auto-renamed serial-wise: IMG-001, IMG-002, IMG-003...</span>
+                        <span>
+                          Auto-renamed serial-wise: IMG-001, IMG-002, IMG-003...
+                        </span>
                       </div>
                       <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-orange-50/90 border border-orange-200/90 text-[11px] text-orange-950 shadow-2xs">
-                        <span className="font-semibold text-slate-600">Next Upload Starts At:</span>
+                        <span className="font-semibold text-slate-600">
+                          Next Upload Starts At:
+                        </span>
                         <span className="font-mono font-black text-[#F95721] bg-white px-2 py-0.5 rounded-md border border-orange-200 shadow-2xs">
                           IMG-{String(globalSerialCounter + 1).padStart(3, "0")}
                         </span>
@@ -2741,7 +3236,9 @@ export default function DataOperatorPage() {
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setCustomCounterInput(String(globalSerialCounter + 1));
+                            setCustomCounterInput(
+                              String(globalSerialCounter + 1),
+                            );
                             setShowCounterEditModal(true);
                           }}
                           className="text-[#F95721] hover:text-orange-800 font-black underline ml-1 cursor-pointer"
@@ -2760,7 +3257,7 @@ export default function DataOperatorPage() {
                     </button>
                   </div>
 
-                  {/* Card 2: Ingestion Metadata Form */}
+                  {/* Card 2: Batch Metadata Form */}
                   <div className="md:col-span-7 xl:col-span-5 bg-white border border-slate-200/90 rounded-sm p-4 sm:p-5 space-y-3.5 shadow-2xs flex flex-col justify-between">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
@@ -2797,7 +3294,8 @@ export default function DataOperatorPage() {
                                 (a) => a.name === chosenAreaName,
                               );
                               const areaZones = getZonesForArea(chosenAreaName);
-                              const firstZone = areaZones[0]?.name || "Baba Colony";
+                              const firstZone =
+                                areaZones[0]?.name || "Baba Colony";
                               setUploadMetadata({
                                 ...uploadMetadata,
                                 area: chosenAreaName,
@@ -2841,14 +3339,16 @@ export default function DataOperatorPage() {
                           }}
                           className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#F95721] cursor-pointer"
                         >
-                          {getZonesForArea(uploadMetadata.area).map((z, idx) => {
-                            const zName = typeof z === "string" ? z : z.name;
-                            return (
-                              <option key={z._id || idx} value={zName}>
-                                {zName}
-                              </option>
-                            );
-                          })}
+                          {getZonesForArea(uploadMetadata.area).map(
+                            (z, idx) => {
+                              const zName = typeof z === "string" ? z : z.name;
+                              return (
+                                <option key={z._id || idx} value={zName}>
+                                  {zName}
+                                </option>
+                              );
+                            },
+                          )}
                         </select>
                       </div>
                     </div>
@@ -2906,7 +3406,9 @@ export default function DataOperatorPage() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 text-slate-600">
                             <ImageIcon className="w-4 h-4 text-orange-500" />
-                            <span className="font-semibold">Photos Selected</span>
+                            <span className="font-semibold">
+                              Photos Selected
+                            </span>
                           </div>
                           <span className="text-sm font-black text-slate-900">
                             {uploadStats.total}
@@ -2938,7 +3440,9 @@ export default function DataOperatorPage() {
                         <div className="flex items-center justify-between pt-1 border-t border-orange-200/60">
                           <div className="flex items-center gap-2 text-slate-600">
                             <Database className="w-4 h-4 text-purple-500" />
-                            <span className="font-semibold">Estimated Size</span>
+                            <span className="font-semibold">
+                              Estimated Size
+                            </span>
                           </div>
                           <span className="text-sm font-black text-slate-900">
                             {uploadStats.sizeStr}
@@ -2970,10 +3474,13 @@ export default function DataOperatorPage() {
                       </div>
                       <div>
                         <div className="text-xs font-bold text-slate-900">
-                          {selectedPhotosList.length} photos staged and ready for verification
+                          {selectedPhotosList.length} photos staged and ready
+                          for verification
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Area: {uploadMetadata.area} • Zone: {uploadMetadata.zone} • Batch: {uploadMetadata.batchName}
+                          Area: {uploadMetadata.area} • Zone:{" "}
+                          {uploadMetadata.zone} • Batch:{" "}
+                          {uploadMetadata.batchName}
                         </div>
                       </div>
                     </div>
@@ -3003,7 +3510,8 @@ export default function DataOperatorPage() {
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
                           <h2 className="text-sm font-black text-slate-900">
-                            Verify &amp; Organize Photos ({selectedPhotosList.length})
+                            Verify &amp; Organize Photos (
+                            {selectedPhotosList.length})
                           </h2>
                           <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black tracking-wide flex items-center gap-1">
                             <Sparkles className="w-3 h-3 text-emerald-600" />
@@ -3011,7 +3519,8 @@ export default function DataOperatorPage() {
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-400">
-                          Review photo clarity, inspect serial names, and re-sequence before sending to Lead Entry
+                          Check photo clarity, filenames, and order before
+                          continuing to Lead Entry
                         </p>
                       </div>
                     </div>
@@ -3024,7 +3533,9 @@ export default function DataOperatorPage() {
                         title="Re-number all photos sequentially from IMG-001 to the last image"
                       >
                         <Hash className="w-3.5 h-3.5" />
-                        <span>Re-sequence (1 to {selectedPhotosList.length || "N"})</span>
+                        <span>
+                          Re-sequence (1 to {selectedPhotosList.length || "N"})
+                        </span>
                       </button>
 
                       <button
@@ -3065,27 +3576,44 @@ export default function DataOperatorPage() {
 
                   {/* Auto Serial Renaming Notification / Status Banner */}
                   {selectedPhotosList.length > 0 && (
-                    <div className={`rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all ${
-                      isRenamingNotification
-                        ? "bg-amber-50 border-2 border-amber-300 ring-4 ring-amber-400/20"
-                        : "bg-gradient-to-r from-orange-50/80 via-indigo-50/60 to-orange-50/60 border border-orange-200/70"
-                    }`}>
+                    <div
+                      className={`rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all ${
+                        isRenamingNotification
+                          ? "bg-amber-50 border-2 border-amber-300 ring-4 ring-amber-400/20"
+                          : "bg-gradient-to-r from-orange-50/80 via-indigo-50/60 to-orange-50/60 border border-orange-200/70"
+                      }`}
+                    >
                       <div className="flex items-center gap-2.5">
                         <div className="w-7 h-7 rounded-lg bg-[#F95721] text-white flex items-center justify-center shrink-0 shadow-xs">
                           <Sparkles className="w-4 h-4" />
                         </div>
                         <div>
                           <div className="text-xs font-black text-slate-900 flex items-center gap-2 flex-wrap">
-                            <span>{isRenamingNotification ? "⚡ Renaming Completed!" : "Serial Numbering Active"}</span>
+                            <span>
+                              {isRenamingNotification
+                                ? "⚡ Renaming Completed!"
+                                : "Serial Numbering Active"}
+                            </span>
                             <span className="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[10px] font-mono font-bold">
-                              Batch: {selectedPhotosList[0]?.serialTag || "IMG-001"} → {selectedPhotosList[selectedPhotosList.length - 1]?.serialTag || "IMG-..."}
+                              Batch:{" "}
+                              {selectedPhotosList[0]?.serialTag || "IMG-001"} →{" "}
+                              {selectedPhotosList[selectedPhotosList.length - 1]
+                                ?.serialTag || "IMG-..."}
                             </span>
                             <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold">
-                              Next Upload Starts At: IMG-{String(globalSerialCounter + 1).padStart(3, "0")}
+                              Next Upload Starts At: IMG-
+                              {String(globalSerialCounter + 1).padStart(3, "0")}
                             </span>
                           </div>
                           <div className="text-[11px] text-slate-500">
-                            Current {selectedPhotosList.length} photos are indexed serial-wise. Next upload batch will automatically continue from <span className="font-mono font-bold text-slate-700">IMG-{String(globalSerialCounter + 1).padStart(3, "0")}</span> to eliminate storage &amp; database conflicts.
+                            Current {selectedPhotosList.length} photos are
+                            indexed serial-wise. Next upload batch will
+                            automatically continue from{" "}
+                            <span className="font-mono font-bold text-slate-700">
+                              IMG-
+                              {String(globalSerialCounter + 1).padStart(3, "0")}
+                            </span>{" "}
+                            to eliminate storage &amp; database conflicts.
                           </div>
                         </div>
                       </div>
@@ -3094,7 +3622,9 @@ export default function DataOperatorPage() {
                         <button
                           type="button"
                           onClick={() => {
-                            setCustomCounterInput(String(globalSerialCounter + 1));
+                            setCustomCounterInput(
+                              String(globalSerialCounter + 1),
+                            );
                             setShowCounterEditModal(true);
                           }}
                           className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-orange-400 text-slate-700 font-bold text-xs flex items-center gap-1.5 shadow-2xs hover:shadow-xs transition-all cursor-pointer"
@@ -3140,13 +3670,18 @@ export default function DataOperatorPage() {
                             {/* Serial Badge on Top-Left */}
                             <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-950/85 backdrop-blur-xs text-white font-mono font-black text-[10px] border border-white/20 shadow-xs flex items-center gap-1">
                               <span className="text-orange-400">#</span>
-                              <span>{item.serialTag || `IMG-${String(idx + 1).padStart(3, "0")}`}</span>
+                              <span>
+                                {item.serialTag ||
+                                  `IMG-${String(idx + 1).padStart(3, "0")}`}
+                              </span>
                             </div>
 
                             {/* Remove button on Top-Right */}
                             <button
                               type="button"
-                              onClick={() => handleRemovePhotoFromSelected(item.id)}
+                              onClick={() =>
+                                handleRemovePhotoFromSelected(item.id)
+                              }
                               className="absolute top-2 right-2 w-6 h-6 rounded-md bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-xs cursor-pointer z-10"
                               title="Remove this photo from batch & re-sequence"
                             >
@@ -3157,7 +3692,8 @@ export default function DataOperatorPage() {
                               type="button"
                               onClick={() =>
                                 setShowPreviewModal({
-                                  businessName: item.businessName || item.fileName,
+                                  businessName:
+                                    item.businessName || item.fileName,
                                   photoUrl: item.previewUrl,
                                   leadId: item.fileName,
                                   status: "Verified Photo",
@@ -3189,29 +3725,45 @@ export default function DataOperatorPage() {
                                 )}
                               </button>
                               <div className="min-w-0 flex-1">
-                                <div className="font-bold text-slate-800 text-[11px] truncate flex items-center gap-1" title={item.fileName}>
+                                <div
+                                  className="font-bold text-slate-800 text-[11px] truncate flex items-center gap-1"
+                                  title={item.fileName}
+                                >
                                   <span className="text-[#F95721] font-mono text-[10px] font-black">
-                                    {item.serialTag || `IMG-${String(idx + 1).padStart(3, "0")}`}
+                                    {item.serialTag ||
+                                      `IMG-${String(idx + 1).padStart(3, "0")}`}
                                   </span>
                                   <span className="text-slate-300">|</span>
-                                  <span className="truncate">{item.fileName}</span>
+                                  <span className="truncate">
+                                    {item.fileName}
+                                  </span>
                                 </div>
-                                <div className="text-[10px] text-slate-400 font-medium truncate flex items-center gap-1.5" title={item.originalFileName || item.fileName}>
+                                <div
+                                  className="text-[10px] text-slate-400 font-medium truncate flex items-center gap-1.5"
+                                  title={item.originalFileName || item.fileName}
+                                >
                                   <span>{item.size}</span>
-                                  {item.originalFileName && item.originalFileName !== item.fileName && (
-                                    <>
-                                      <span>•</span>
-                                      <span className="text-[9px] text-slate-400 truncate max-w-[85px]" title={item.originalFileName}>
-                                        {item.originalFileName}
-                                      </span>
-                                    </>
-                                  )}
+                                  {item.originalFileName &&
+                                    item.originalFileName !== item.fileName && (
+                                      <>
+                                        <span>•</span>
+                                        <span
+                                          className="text-[9px] text-slate-400 truncate max-w-[85px]"
+                                          title={item.originalFileName}
+                                        >
+                                          {item.originalFileName}
+                                        </span>
+                                      </>
+                                    )}
                                 </div>
                               </div>
                             </div>
 
                             {item.hasTag && (
-                              <span className="w-3 h-3 text-orange-500 shrink-0" title="Geotagged">
+                              <span
+                                className="w-3 h-3 text-orange-500 shrink-0"
+                                title="Geotagged"
+                              >
                                 📍
                               </span>
                             )}
@@ -3253,7 +3805,8 @@ export default function DataOperatorPage() {
                       </button>
                       <div>
                         <div className="text-xs font-black text-slate-900">
-                          {selectedPhotosCount} of {selectedPhotosList.length} photos selected
+                          {selectedPhotosCount} of {selectedPhotosList.length}{" "}
+                          photos selected
                         </div>
                         <div className="text-[11px] text-slate-400 font-medium">
                           Total size: {uploadStats.sizeStr}
@@ -3264,7 +3817,9 @@ export default function DataOperatorPage() {
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                       <button
                         type="button"
-                        disabled={isUploadingToCloudinary || selectedPhotosCount === 0}
+                        disabled={
+                          isUploadingToCloudinary || selectedPhotosCount === 0
+                        }
                         onClick={handleUploadAllSelected}
                         className="w-full sm:w-auto px-5 sm:px-6 py-2.5 rounded-xl bg-[#F95721] hover:bg-[#e84915] text-white font-black text-xs shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
                       >
@@ -3272,15 +3827,21 @@ export default function DataOperatorPage() {
                           <>
                             <Loader2 className="w-4 h-4 animate-spin" />
                             <span>
-                              {uploadProgressText || "Uploading Photos to Cloudinary..."}
+                              {uploadProgressText ||
+                                "Uploading Photos to Cloudinary..."}
                             </span>
                           </>
                         ) : (
                           <>
                             <UploadCloud className="w-4 h-4" />
                             <span>
-                              <span className="hidden sm:inline">Upload &amp; Proceed to Step 3: Lead Entry ({selectedPhotosCount})</span>
-                              <span className="sm:hidden">Upload &amp; Proceed ({selectedPhotosCount})</span>
+                              <span className="hidden sm:inline">
+                                Upload &amp; Proceed to Step 3: Lead Entry (
+                                {selectedPhotosCount})
+                              </span>
+                              <span className="sm:hidden">
+                                Upload &amp; Proceed ({selectedPhotosCount})
+                              </span>
                             </span>
                             <ArrowRight className="w-4 h-4" />
                           </>
@@ -3311,7 +3872,8 @@ export default function DataOperatorPage() {
                       Review &amp; Assign Lead
                     </h1>
                     <p className="text-xs sm:text-sm font-medium text-slate-500 truncate">
-                      Verify the details, check for duplicates and assign to sales executive
+                      Verify the details, check for duplicates and assign to
+                      sales executive
                     </p>
                   </div>
                 </div>
@@ -3322,803 +3884,834 @@ export default function DataOperatorPage() {
                 </div>
               </div>
 
-            {/* Main Review Grid */}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-              {/* Column 1: Selected Market Photo */}
-              <div className="xl:col-span-6 w-full min-w-0 space-y-4">
-                <div className="bg-white border border-slate-200/90 rounded-sm p-4 shadow-2xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <ImageIcon className="w-4 h-4 text-[#F95721]" />
-                      <h3 className="text-xs font-black text-slate-900">
-                        Selected Market Photo
-                      </h3>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() =>
-                          selectPhotoItem(Math.max(0, currentIndex - 1))
-                        }
-                        disabled={photosQueue.length <= 1}
-                        className="w-6 h-6 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="text-[11px] font-bold text-slate-600 px-1">
-                        {photosQueue.length > 0 ? `${currentIndex + 1} / ${photosQueue.length}` : "0 / 0"}
-                      </span>
-                      <button
-                        onClick={() =>
-                          selectPhotoItem(
-                            Math.min(photosQueue.length - 1, currentIndex + 1),
-                          )
-                        }
-                        disabled={photosQueue.length <= 1}
-                        className="w-6 h-6 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {activePhoto ? (
-                    <div
-                      ref={imageViewerRef}
-                      className={`relative w-full h-[380px] sm:h-[460px] lg:h-[500px] xl:h-[540px] rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center border border-slate-800 select-none ${
-                        zoomLevel > 1
-                          ? isPanningImage
-                            ? "cursor-grabbing"
-                            : "cursor-grab"
-                          : "cursor-zoom-in"
-                      }`}
-                      onMouseDown={(e) => {
-                        if (zoomLevel <= 1) return;
-                        setIsPanningImage(true);
-                        imageDragStartRef.current = {
-                          x: e.clientX - imagePan.x,
-                          y: e.clientY - imagePan.y,
-                        };
-                      }}
-                      onMouseMove={(e) => {
-                        if (!isPanningImage || zoomLevel <= 1) return;
-                        setImagePan({
-                          x: e.clientX - imageDragStartRef.current.x,
-                          y: e.clientY - imageDragStartRef.current.y,
-                        });
-                      }}
-                      onMouseUp={() => setIsPanningImage(false)}
-                      onMouseLeave={() => setIsPanningImage(false)}
-                      onDoubleClick={() => {
-                        if (zoomLevel > 1) {
-                          setZoomLevel(1);
-                          setImagePan({ x: 0, y: 0 });
-                        } else {
-                          setZoomLevel(2);
-                        }
-                      }}
-                    >
-                      {/* Floating Zoom & Controls Toolbar on Same Page */}
-                      <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-lg p-1 shadow-lg text-white">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setZoomLevel((prev) => {
-                              const next = Math.max(1, +(prev - 0.25).toFixed(2));
-                              if (next === 1) setImagePan({ x: 0, y: 0 });
-                              return next;
-                            });
-                          }}
-                          disabled={zoomLevel <= 1}
-                          className="p-1.5 rounded hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
-                          title="Zoom Out (-)"
-                        >
-                          <ZoomOut className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setZoomLevel(1);
-                            setRotation(0);
-                            setImagePan({ x: 0, y: 0 });
-                          }}
-                          className="px-2 py-1 text-xs font-mono font-bold hover:bg-slate-800 rounded transition-colors cursor-pointer"
-                          title="Reset Zoom & Rotation"
-                        >
-                          {Math.round(zoomLevel * 100)}%
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setZoomLevel((prev) =>
-                              Math.min(4, +(prev + 0.25).toFixed(2)),
-                            );
-                          }}
-                          disabled={zoomLevel >= 4}
-                          className="p-1.5 rounded hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
-                          title="Zoom In (+)"
-                        >
-                          <ZoomIn className="w-4 h-4" />
-                        </button>
-
-                        <div className="w-px h-4 bg-slate-700 mx-0.5" />
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setRotation((prev) => (prev + 90) % 360);
-                          }}
-                          className="p-1.5 rounded hover:bg-slate-800 transition-colors cursor-pointer"
-                          title="Rotate 90°"
-                        >
-                          <RotateCw className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setZoomLevel(1);
-                            setRotation(0);
-                            setImagePan({ x: 0, y: 0 });
-                          }}
-                          className="p-1.5 rounded hover:bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
-                          title="Reset to 100%"
-                        >
-                          <RefreshCw className="w-3.5 h-3.5" />
-                        </button>
-
-                        <div className="w-px h-4 bg-slate-700 mx-0.5" />
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShowPreviewModal({
-                              businessName:
-                                formData.businessName || "Photo Preview",
-                              photoUrl: activePhoto.previewUrl,
-                              leadId: activePhoto.fileName || "Photo",
-                              status: "Fullscreen Inspection",
-                              area: formData.area || "",
-                              zone: formData.zone || "",
-                              assignedToName: formData.assignedToName || "",
-                            });
-                          }}
-                          className="p-1.5 rounded hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                          title="Open Fullscreen Modal"
-                        >
-                          <Maximize2 className="w-3.5 h-3.5" />
-                        </button>
+              {/* Main Review Grid */}
+              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                {/* Column 1: Selected Market Photo */}
+                <div className="xl:col-span-6 w-full min-w-0 space-y-4">
+                  <div className="bg-white border border-slate-200/90 rounded-sm p-4 shadow-2xs space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <ImageIcon className="w-4 h-4 text-[#F95721]" />
+                        <h3 className="text-xs font-black text-slate-900">
+                          Selected Market Photo
+                        </h3>
                       </div>
 
-                      {/* Helpful Hint Badge */}
-                      <div className="absolute bottom-2.5 left-3 z-10 pointer-events-none text-[11px] font-medium text-slate-400 bg-slate-900/80 px-2.5 py-1 rounded backdrop-blur-xs border border-slate-800">
-                        {zoomLevel > 1
-                          ? "Drag to pan • Double-click to reset"
-                          : "Scroll wheel or buttons to zoom"}
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() =>
+                            selectPhotoItem(Math.max(0, currentIndex - 1))
+                          }
+                          disabled={photosQueue.length <= 1}
+                          className="w-6 h-6 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="text-[11px] font-bold text-slate-600 px-1">
+                          {photosQueue.length > 0
+                            ? `${currentIndex + 1} / ${photosQueue.length}`
+                            : "0 / 0"}
+                        </span>
+                        <button
+                          onClick={() =>
+                            selectPhotoItem(
+                              Math.min(
+                                photosQueue.length - 1,
+                                currentIndex + 1,
+                              ),
+                            )
+                          }
+                          disabled={photosQueue.length <= 1}
+                          className="w-6 h-6 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
                       </div>
-
-                      {/* Transformable Image */}
-                      {activePhoto?.previewUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={activePhoto.previewUrl}
-                          alt={activePhoto ? activePhoto.fileName : "No file"}
-                          className="w-full h-full object-contain pointer-events-none transition-transform duration-100 ease-out"
-                          style={{
-                            transform: `translate(${imagePan.x}px, ${imagePan.y}px) scale(${zoomLevel}) rotate(${rotation}deg)`,
-                            transformOrigin: "center center",
-                          }}
-                          draggable={false}
-                        />
-                      ) : (
-                        <div className="flex flex-col items-center justify-center text-slate-500 h-full">
-                          <ImageIcon className="w-10 h-10 mb-2 opacity-50" />
-                          <span className="text-xs">No preview available</span>
-                        </div>
-                      )}
                     </div>
-                  ) : (
-                    <div className="py-12 px-4 text-center border-2 border-dashed border-slate-200 rounded-xl bg-slate-50 flex flex-col items-center justify-center space-y-2">
-                      <ImageIcon className="w-8 h-8 text-slate-300" />
-                      <div className="text-xs font-bold text-slate-700">
-                        No active photo in review queue
-                      </div>
-                      <button
-                        onClick={() => setCurrentView("photos")}
-                        className="px-3 py-1 rounded-lg bg-[#F95721] text-white text-xs font-bold"
-                      >
-                        Upload Photos
-                      </button>
-                    </div>
-                  )}
 
-                  <div className="flex items-center gap-2 overflow-x-auto py-1">
-                    {photosQueue.slice(0, 5).map((p, idx) => (
-                      <button
-                        key={p.id}
-                        onClick={() => selectPhotoItem(idx)}
-                        className={`w-12 h-10 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
-                          idx === currentIndex
-                            ? "border-[#F95721] scale-105"
-                            : "border-slate-200 opacity-60 hover:opacity-100"
+                    {activePhoto ? (
+                      <div
+                        ref={imageViewerRef}
+                        className={`relative w-full h-[380px] sm:h-[460px] lg:h-[500px] xl:h-[540px] rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center border border-slate-800 select-none ${
+                          zoomLevel > 1
+                            ? isPanningImage
+                              ? "cursor-grabbing"
+                              : "cursor-grab"
+                            : "cursor-zoom-in"
                         }`}
+                        onMouseDown={(e) => {
+                          if (zoomLevel <= 1) return;
+                          setIsPanningImage(true);
+                          imageDragStartRef.current = {
+                            x: e.clientX - imagePan.x,
+                            y: e.clientY - imagePan.y,
+                          };
+                        }}
+                        onMouseMove={(e) => {
+                          if (!isPanningImage || zoomLevel <= 1) return;
+                          setImagePan({
+                            x: e.clientX - imageDragStartRef.current.x,
+                            y: e.clientY - imageDragStartRef.current.y,
+                          });
+                        }}
+                        onMouseUp={() => setIsPanningImage(false)}
+                        onMouseLeave={() => setIsPanningImage(false)}
+                        onDoubleClick={() => {
+                          if (zoomLevel > 1) {
+                            setZoomLevel(1);
+                            setImagePan({ x: 0, y: 0 });
+                          } else {
+                            setZoomLevel(2);
+                          }
+                        }}
                       >
-                        {p.previewUrl ? (
+                        {/* Floating Zoom & Controls Toolbar on Same Page */}
+                        <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-lg p-1 shadow-lg text-white">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setZoomLevel((prev) => {
+                                const next = Math.max(
+                                  1,
+                                  +(prev - 0.25).toFixed(2),
+                                );
+                                if (next === 1) setImagePan({ x: 0, y: 0 });
+                                return next;
+                              });
+                            }}
+                            disabled={zoomLevel <= 1}
+                            className="p-1.5 rounded hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
+                            title="Zoom Out (-)"
+                          >
+                            <ZoomOut className="w-4 h-4" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setZoomLevel(1);
+                              setRotation(0);
+                              setImagePan({ x: 0, y: 0 });
+                            }}
+                            className="px-2 py-1 text-xs font-mono font-bold hover:bg-slate-800 rounded transition-colors cursor-pointer"
+                            title="Reset Zoom & Rotation"
+                          >
+                            {Math.round(zoomLevel * 100)}%
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setZoomLevel((prev) =>
+                                Math.min(4, +(prev + 0.25).toFixed(2)),
+                              );
+                            }}
+                            disabled={zoomLevel >= 4}
+                            className="p-1.5 rounded hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
+                            title="Zoom In (+)"
+                          >
+                            <ZoomIn className="w-4 h-4" />
+                          </button>
+
+                          <div className="w-px h-4 bg-slate-700 mx-0.5" />
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setRotation((prev) => (prev + 90) % 360);
+                            }}
+                            className="p-1.5 rounded hover:bg-slate-800 transition-colors cursor-pointer"
+                            title="Rotate 90°"
+                          >
+                            <RotateCw className="w-4 h-4" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setZoomLevel(1);
+                              setRotation(0);
+                              setImagePan({ x: 0, y: 0 });
+                            }}
+                            className="p-1.5 rounded hover:bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
+                            title="Reset to 100%"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                          </button>
+
+                          <div className="w-px h-4 bg-slate-700 mx-0.5" />
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShowPreviewModal({
+                                businessName:
+                                  formData.businessName || "Photo Preview",
+                                photoUrl: activePhoto.previewUrl,
+                                leadId: activePhoto.fileName || "Photo",
+                                status: "Fullscreen Inspection",
+                                area: formData.area || "",
+                                zone: formData.zone || "",
+                                assignedToName: formData.assignedToName || "",
+                              });
+                            }}
+                            className="p-1.5 rounded hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                            title="Open Fullscreen Modal"
+                          >
+                            <Maximize2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        {/* Helpful Hint Badge */}
+                        <div className="absolute bottom-2.5 left-3 z-10 pointer-events-none text-[11px] font-medium text-slate-400 bg-slate-900/80 px-2.5 py-1 rounded backdrop-blur-xs border border-slate-800">
+                          {zoomLevel > 1
+                            ? "Drag to pan • Double-click to reset"
+                            : "Scroll wheel or buttons to zoom"}
+                        </div>
+
+                        {/* Transformable Image */}
+                        {activePhoto?.previewUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={p.previewUrl}
-                            alt=""
-                            className="w-full h-full object-cover"
+                            src={activePhoto.previewUrl}
+                            alt={activePhoto ? activePhoto.fileName : "No file"}
+                            className="w-full h-full object-contain pointer-events-none transition-transform duration-100 ease-out"
+                            style={{
+                              transform: `translate(${imagePan.x}px, ${imagePan.y}px) scale(${zoomLevel}) rotate(${rotation}deg)`,
+                              transformOrigin: "center center",
+                            }}
+                            draggable={false}
                           />
                         ) : (
-                          <div className="w-full h-full bg-slate-800 flex items-center justify-center">
-                            <ImageIcon className="w-4 h-4 text-slate-500" />
+                          <div className="flex flex-col items-center justify-center text-slate-500 h-full">
+                            <ImageIcon className="w-10 h-10 mb-2 opacity-50" />
+                            <span className="text-xs">
+                              No preview available
+                            </span>
                           </div>
                         )}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
-                    <div className="p-2 bg-slate-50 rounded-xl">
-                      <div className="text-[10px] text-slate-400 font-medium flex items-center justify-between">
-                        <span>Serial File Name</span>
-                        {activePhoto?.serialTag && (
-                          <span className="font-mono text-[#F95721] font-black">{activePhoto.serialTag}</span>
-                        )}
                       </div>
-                      <div className="font-bold text-slate-800 truncate" title={activePhoto?.fileName}>
-                        {activePhoto ? activePhoto.fileName || "—" : "—"}
-                      </div>
-                      {activePhoto?.originalFileName && activePhoto.originalFileName !== activePhoto.fileName && (
-                        <div className="text-[9px] text-slate-400 truncate mt-0.5" title={`Device file: ${activePhoto.originalFileName}`}>
-                          orig: {activePhoto.originalFileName}
+                    ) : (
+                      <div className="py-12 px-4 text-center border-2 border-dashed border-slate-200 rounded-xl bg-slate-50 flex flex-col items-center justify-center space-y-2">
+                        <ImageIcon className="w-8 h-8 text-slate-300" />
+                        <div className="text-xs font-bold text-slate-700">
+                          No active photo in review queue
                         </div>
-                      )}
-                    </div>
-                    <div className="p-2 bg-slate-50 rounded-xl">
-                      <div className="text-[10px] text-slate-400 font-medium">
-                        File Size
-                      </div>
-                      <div className="font-bold text-slate-800">
-                        {activePhoto ? activePhoto.fileSize || "—" : "—"}
-                      </div>
-                    </div>
-                    <div className="p-2 bg-slate-50 rounded-xl">
-                      <div className="text-[10px] text-slate-400 font-medium">
-                        Captured At
-                      </div>
-                      <div className="font-bold text-slate-800 text-[11px] truncate">
-                        {activePhoto ? activePhoto.capturedAt || "Today" : "—"}
-                      </div>
-                    </div>
-                    <div className="p-2 bg-slate-50 rounded-xl">
-                      <div className="text-[10px] text-slate-400 font-medium">
-                        Upload Batch
-                      </div>
-                      <div className="font-bold text-slate-800 text-[10px] truncate">
-                        {activePhoto ? activePhoto.batchName || "Direct" : "—"}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Column 2: Business Info, Duplicate Check, Suggested Executive, AI Suggestions */}
-              <div className="xl:col-span-6 w-full min-w-0 space-y-4">
-                <div className="bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-[#F95721]" />
-                      <h3 className="text-sm font-black text-slate-900">
-                        Business Information
-                      </h3>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Business Name
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.businessName}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            businessName: e.target.value,
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#F95721]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Client / Owner Name
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.ownerName}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            ownerName: e.target.value,
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#F95721]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Mobile Number
-                      </label>
-                      <div className="relative">
-                        <input
-                          type="tel"
-                          maxLength={10}
-                          value={formData.phone}
-                          onChange={(e) =>
-                            setFormData({ ...formData, phone: e.target.value })
-                          }
-                          className="w-full pl-3 pr-8 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black text-slate-900 focus:outline-none focus:border-[#F95721]"
-                        />
-                        <CheckCircle className="w-4 h-4 text-emerald-500 absolute right-2.5 top-1/2 -translate-y-1/2" />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Alternate Number
-                      </label>
-                      <input
-                        type="tel"
-                        value={formData.alternatePhone}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            alternatePhone: e.target.value,
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#F95721]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Business Category
-                      </label>
-                      <div className="relative">
-                        <ShoppingBag className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="text"
-                          value={formData.categoryLabel}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              categoryLabel: e.target.value,
-                            })
-                          }
-                          className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#F95721]"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Sub Category
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.subCategory}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            subCategory: e.target.value,
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#F95721]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Area
-                      </label>
-                      <div className="relative">
-                        <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <select
-                          value={formData.area}
-                          onChange={(e) => {
-                            const selectedAreaName = e.target.value;
-                            const foundArea = areas.find(
-                              (a) => a.name === selectedAreaName,
-                            );
-                            const areaZones = getZonesForArea(selectedAreaName);
-                            const firstZone =
-                              areaZones[0]?.name || "Baba Colony";
-                            const repId = resolveMatchedRep(
-                              firstZone,
-                              foundArea
-                                ? foundArea._id || foundArea.id
-                                : formData.areaId,
-                            );
-                            const repObj = salesReps.find(
-                              (s) => (s._id || s.id) === repId,
-                            );
-                            setFormData({
-                              ...formData,
-                              area: selectedAreaName,
-                              areaId: foundArea
-                                ? foundArea._id || foundArea.id
-                                : formData.areaId,
-                              zone: firstZone,
-                              assignedToId: repId,
-                              assignedToName:
-                                repObj?.name ||
-                                salesReps[0]?.name ||
-                                "Sales Executive",
-                            });
-                          }}
-                          className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#F95721] cursor-pointer"
+                        <button
+                          onClick={() => setCurrentView("photos")}
+                          className="px-3 py-1 rounded-lg bg-[#F95721] text-white text-xs font-bold"
                         >
-                          {areas.length > 0 ? (
-                            areas.map((a) => (
-                              <option key={a._id || a.id} value={a.name}>
-                                {a.name}
-                              </option>
-                            ))
-                          ) : (
-                            <option value="">No areas created yet</option>
-                          )}
-                        </select>
+                          Upload Photos
+                        </button>
                       </div>
-                    </div>
+                    )}
 
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Zone *
-                      </label>
-                      <div className="relative">
-                        <Compass className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <select
-                          value={formData.zone}
-                          onChange={(e) => {
-                            const newZone = e.target.value;
-                            const repId = resolveMatchedRep(
-                              newZone,
-                              formData.areaId,
-                            );
-                            const repObj = salesReps.find(
-                              (s) => (s._id || s.id) === repId,
-                            );
-                            setFormData({
-                              ...formData,
-                              zone: newZone,
-                              assignedToId: repId,
-                              assignedToName:
-                                repObj?.name ||
-                                salesReps[0]?.name ||
-                                "Sales Executive",
-                            });
-                          }}
-                          className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#F95721] cursor-pointer"
+                    <div className="flex items-center gap-2 overflow-x-auto py-1">
+                      {photosQueue.slice(0, 5).map((p, idx) => (
+                        <button
+                          key={p.id}
+                          onClick={() => selectPhotoItem(idx)}
+                          className={`w-12 h-10 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
+                            idx === currentIndex
+                              ? "border-[#F95721] scale-105"
+                              : "border-slate-200 opacity-60 hover:opacity-100"
+                          }`}
                         >
-                          {getZonesForArea(formData.area).map((z, idx) => {
-                            const zName = typeof z === "string" ? z : z.name;
-                            return (
-                              <option key={z._id || idx} value={zName}>
-                                {zName}
-                              </option>
-                            );
-                          })}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Market Remark (Location / Reference)
-                    </label>
-                    <div className="relative">
-                      <FileText className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                      <textarea
-                        rows={2}
-                        value={formData.remark}
-                        onChange={(e) =>
-                          setFormData({ ...formData, remark: e.target.value })
-                        }
-                        className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#F95721]"
-                      />
-                    </div>
-                    <div className="text-right text-[10px] text-slate-400 font-medium mt-1">
-                      85/300
-                    </div>
-                  </div>
-                </div>
-
-                {/* Duplicate Check & Suggested Executive Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="bg-white border border-slate-200/90 rounded-sm p-4 shadow-2xs space-y-2">
-                    <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-xs">
-                      <CheckCircle className="w-4 h-4" />
-                      <span>Duplicate Check</span>
-                    </div>
-                    <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                        ✓
-                      </div>
-                      <div>
-                        <div className="text-xs font-black text-slate-900">
-                          No Duplicate Found
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          This business is new in our database.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="bg-white border border-slate-200/90 rounded-sm p-4 shadow-2xs space-y-2">
-                    <div className="flex items-center gap-1.5 text-rose-500 font-bold text-xs">
-                      <Target className="w-4 h-4" />
-                      <span>Suggested Executive</span>
-                    </div>
-                    <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-full bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center">
-                          {(formData.assignedToName || "SE")
-                            .slice(0, 2)
-                            .toUpperCase()}
-                        </span>
-                        <div>
-                          <div className="text-xs font-black text-slate-900">
-                            {formData.assignedToName || "Sales Executive"}{" "}
-                            {formData.zone && (
-                              <span className="text-[11px] font-medium text-slate-500">
-                                ({formData.zone})
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[10px] text-slate-400">
-                            {formData.zone
-                              ? `Assigned to ${formData.assignedToName || "executive"} for ${formData.zone}`
-                              : "Designated executive for territory"}
-                          </div>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
-                        Recommended
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Sales Executive Assignment Dropdown */}
-                <div className="bg-white border border-slate-200/90 rounded-sm p-4 shadow-2xs space-y-2">
-                  <label className="block text-xs font-black text-slate-800">
-                    Assign to Sales Executive *
-                  </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <select
-                      value={formData.assignedToId}
-                      onChange={(e) => {
-                        const repId = e.target.value;
-                        const repObj = salesReps.find(
-                          (s) => (s._id || s.id) === repId,
-                        );
-                        setFormData({
-                          ...formData,
-                          assignedToId: repId,
-                          assignedToName:
-                            repObj?.name ||
-                            salesReps[0]?.name ||
-                            "Sales Executive",
-                        });
-                      }}
-                      className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#F95721]"
-                    >
-                      <option value="">-- Select Sales Executive --</option>
-                      {salesReps.map((r) => (
-                        <option key={r._id || r.id} value={r._id || r.id}>
-                          {r.name} ({r.email || "Sales"})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-
-            </div>
-
-            {/* Bottom Reference Section: Location Map + Nearby Businesses */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3 flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-emerald-600" />
-                    <h3 className="text-xs font-black text-slate-900">
-                      Location on Map (Reference Only)
-                    </h3>
-                  </div>
-
-                  <a
-                    href="https://maps.google.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-bold text-[#F95721] hover:underline flex items-center gap-1"
-                  >
-                    <span>View in Google Maps</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-
-                <div className="relative w-full h-44 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 flex items-center justify-center">
-                  <div className="absolute inset-0 bg-[#eef3f7] opacity-80" />
-                  <div className="absolute top-1/2 left-0 right-0 h-4 bg-slate-300 -translate-y-1/2 transform -rotate-12" />
-                  <div className="absolute top-0 bottom-0 left-1/3 w-3 bg-slate-300" />
-                  <div className="absolute bottom-6 left-12 text-[10px] font-bold text-slate-500">
-                    Main Road
-                  </div>
-
-                  <div className="relative z-10 flex flex-col items-center">
-                    <div className="px-2.5 py-1 rounded-md bg-white border border-rose-200 shadow-md text-[10px] font-black text-slate-900 flex items-center gap-1 whitespace-nowrap mb-1">
-                      <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping" />
-                      <span>{formData.businessName}</span>
-                    </div>
-                    <MapPin className="w-6 h-6 text-rose-600 fill-rose-600 -mt-1" />
-                  </div>
-
-                  <div className="absolute bottom-3 left-3 flex flex-col bg-white border border-slate-200 rounded-lg overflow-hidden shadow-xs">
-                    <button className="px-2 py-1 hover:bg-slate-100 font-bold text-xs text-slate-700">
-                      +
-                    </button>
-                    <div className="w-full h-px bg-slate-200" />
-                    <button className="px-2 py-1 hover:bg-slate-100 font-bold text-xs text-slate-700">
-                      -
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3 flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                    <h3 className="text-xs font-black text-slate-900">
-                      Nearby Businesses (Same Street)
-                    </h3>
-                  </div>
-
-                  <button
-                    onClick={() =>
-                      showToast("Showing all same-street businesses")
-                    }
-                    className="text-xs font-bold text-[#F95721] hover:text-[#e84915] flex items-center gap-1"
-                  >
-                    <span>View All</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {nearbyBusinesses.length > 0 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {nearbyBusinesses.map((shop, i) => (
-                      <div
-                        key={i}
-                        className="rounded-xl overflow-hidden border border-slate-200 bg-white hover:shadow-sm transition-all"
-                      >
-                        <div className="h-20 w-full bg-slate-900 flex items-center justify-center">
-                          {shop.photoUrl ? (
+                          {p.previewUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
-                              src={shop.photoUrl}
+                              src={p.previewUrl}
                               alt=""
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <ImageIcon className="w-6 h-6 text-slate-500" />
+                            <div className="w-full h-full bg-slate-800 flex items-center justify-center">
+                              <ImageIcon className="w-4 h-4 text-slate-500" />
+                            </div>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+                      <div className="p-2 bg-slate-50 rounded-xl">
+                        <div className="text-[10px] text-slate-400 font-medium flex items-center justify-between">
+                          <span>Serial File Name</span>
+                          {activePhoto?.serialTag && (
+                            <span className="font-mono text-[#F95721] font-black">
+                              {activePhoto.serialTag}
+                            </span>
                           )}
                         </div>
-                        <div className="p-2 text-center">
-                          <div className="text-[11px] font-black text-slate-900 truncate">
-                            {shop.businessName}
+                        <div
+                          className="font-bold text-slate-800 truncate"
+                          title={activePhoto?.fileName}
+                        >
+                          {activePhoto ? activePhoto.fileName || "—" : "—"}
+                        </div>
+                        {activePhoto?.originalFileName &&
+                          activePhoto.originalFileName !==
+                            activePhoto.fileName && (
+                            <div
+                              className="text-[9px] text-slate-400 truncate mt-0.5"
+                              title={`Device file: ${activePhoto.originalFileName}`}
+                            >
+                              orig: {activePhoto.originalFileName}
+                            </div>
+                          )}
+                      </div>
+                      <div className="p-2 bg-slate-50 rounded-xl">
+                        <div className="text-[10px] text-slate-400 font-medium">
+                          File Size
+                        </div>
+                        <div className="font-bold text-slate-800">
+                          {activePhoto ? activePhoto.fileSize || "—" : "—"}
+                        </div>
+                      </div>
+                      <div className="p-2 bg-slate-50 rounded-xl">
+                        <div className="text-[10px] text-slate-400 font-medium">
+                          Captured At
+                        </div>
+                        <div className="font-bold text-slate-800 text-[11px] truncate">
+                          {activePhoto
+                            ? activePhoto.capturedAt || "Today"
+                            : "—"}
+                        </div>
+                      </div>
+                      <div className="p-2 bg-slate-50 rounded-xl">
+                        <div className="text-[10px] text-slate-400 font-medium">
+                          Upload Batch
+                        </div>
+                        <div className="font-bold text-slate-800 text-[10px] truncate">
+                          {activePhoto
+                            ? activePhoto.batchName || "Direct"
+                            : "—"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Column 2: Business Info, Duplicate Check, Suggested Executive, AI Suggestions */}
+                <div className="xl:col-span-6 w-full min-w-0 space-y-4">
+                  <div className="bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-[#F95721]" />
+                        <h3 className="text-sm font-black text-slate-900">
+                          Business Information
+                        </h3>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Business Name
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.businessName}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              businessName: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#F95721]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Client / Owner Name
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.ownerName}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              ownerName: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#F95721]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Mobile Number
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="tel"
+                            maxLength={10}
+                            value={formData.phone}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                phone: e.target.value,
+                              })
+                            }
+                            className="w-full pl-3 pr-8 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black text-slate-900 focus:outline-none focus:border-[#F95721]"
+                          />
+                          <CheckCircle className="w-4 h-4 text-emerald-500 absolute right-2.5 top-1/2 -translate-y-1/2" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Alternate Number
+                        </label>
+                        <input
+                          type="tel"
+                          value={formData.alternatePhone}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              alternatePhone: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#F95721]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Business Category
+                        </label>
+                        <div className="relative">
+                          <ShoppingBag className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="text"
+                            value={formData.categoryLabel}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                categoryLabel: e.target.value,
+                              })
+                            }
+                            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#F95721]"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Sub Category
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.subCategory}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              subCategory: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#F95721]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Area
+                        </label>
+                        <div className="relative">
+                          <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <select
+                            value={formData.area}
+                            onChange={(e) => {
+                              const selectedAreaName = e.target.value;
+                              const foundArea = areas.find(
+                                (a) => a.name === selectedAreaName,
+                              );
+                              const areaZones =
+                                getZonesForArea(selectedAreaName);
+                              const firstZone =
+                                areaZones[0]?.name || "Baba Colony";
+                              const repId = resolveMatchedRep(
+                                firstZone,
+                                foundArea
+                                  ? foundArea._id || foundArea.id
+                                  : formData.areaId,
+                              );
+                              const repObj = salesReps.find(
+                                (s) => (s._id || s.id) === repId,
+                              );
+                              setFormData({
+                                ...formData,
+                                area: selectedAreaName,
+                                areaId: foundArea
+                                  ? foundArea._id || foundArea.id
+                                  : formData.areaId,
+                                zone: firstZone,
+                                assignedToId: repId,
+                                assignedToName:
+                                  repObj?.name ||
+                                  salesReps[0]?.name ||
+                                  "Sales Executive",
+                              });
+                            }}
+                            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#F95721] cursor-pointer"
+                          >
+                            {areas.length > 0 ? (
+                              areas.map((a) => (
+                                <option key={a._id || a.id} value={a.name}>
+                                  {a.name}
+                                </option>
+                              ))
+                            ) : (
+                              <option value="">No areas created yet</option>
+                            )}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Zone *
+                        </label>
+                        <div className="relative">
+                          <Compass className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <select
+                            value={formData.zone}
+                            onChange={(e) => {
+                              const newZone = e.target.value;
+                              const repId = resolveMatchedRep(
+                                newZone,
+                                formData.areaId,
+                              );
+                              const repObj = salesReps.find(
+                                (s) => (s._id || s.id) === repId,
+                              );
+                              setFormData({
+                                ...formData,
+                                zone: newZone,
+                                assignedToId: repId,
+                                assignedToName:
+                                  repObj?.name ||
+                                  salesReps[0]?.name ||
+                                  "Sales Executive",
+                              });
+                            }}
+                            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#F95721] cursor-pointer"
+                          >
+                            {getZonesForArea(formData.area).map((z, idx) => {
+                              const zName = typeof z === "string" ? z : z.name;
+                              return (
+                                <option key={z._id || idx} value={zName}>
+                                  {zName}
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Market Remark (Location / Reference)
+                      </label>
+                      <div className="relative">
+                        <FileText className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                        <textarea
+                          rows={2}
+                          value={formData.remark}
+                          onChange={(e) =>
+                            setFormData({ ...formData, remark: e.target.value })
+                          }
+                          className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#F95721]"
+                        />
+                      </div>
+                      <div className="text-right text-[10px] text-slate-400 font-medium mt-1">
+                        85/300
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Duplicate Check & Suggested Executive Cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="bg-white border border-slate-200/90 rounded-sm p-4 shadow-2xs space-y-2">
+                      <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-xs">
+                        <CheckCircle className="w-4 h-4" />
+                        <span>Duplicate Check</span>
+                      </div>
+                      <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                          ✓
+                        </div>
+                        <div>
+                          <div className="text-xs font-black text-slate-900">
+                            No Duplicate Found
                           </div>
-                          <div className="text-[10px] text-slate-400 font-medium truncate">
-                            {shop.categoryLabel || shop.zone}
+                          <div className="text-[10px] text-slate-500">
+                            This business is new in our database.
                           </div>
                         </div>
                       </div>
-                    ))}
+                    </div>
+
+                    <div className="bg-white border border-slate-200/90 rounded-sm p-4 shadow-2xs space-y-2">
+                      <div className="flex items-center gap-1.5 text-rose-500 font-bold text-xs">
+                        <Target className="w-4 h-4" />
+                        <span>Suggested Executive</span>
+                      </div>
+                      <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <ExecutiveAvatar
+                            src={resolveSalesRepAvatar(
+                              formData.assignedToId,
+                              formData.assignedToName,
+                            )}
+                            name={formData.assignedToName || "Sales Executive"}
+                            sizeClass="w-7 h-7"
+                            bgClass="bg-rose-500"
+                            textClass="text-[10px]"
+                          />
+                          <div>
+                            <div className="text-xs font-black text-slate-900">
+                              {formData.assignedToName || "Sales Executive"}{" "}
+                              {formData.zone && (
+                                <span className="text-[11px] font-medium text-slate-500">
+                                  ({formData.zone})
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[10px] text-slate-400">
+                              {formData.zone
+                                ? `Assigned to ${formData.assignedToName || "executive"} for ${formData.zone}`
+                                : "Designated executive for territory"}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
+                          Recommended
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                ) : (
-                  <div className="py-8 text-center text-slate-400 text-xs">
-                    No other businesses recorded in this area / zone yet.
+
+                  {/* Sales Executive Assignment Dropdown */}
+                  <div className="bg-white border border-slate-200/90 rounded-sm p-4 shadow-2xs space-y-2">
+                    <label className="block text-xs font-black text-slate-800">
+                      Assign to Sales Executive *
+                    </label>
+                    <div className="relative">
+                      <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <select
+                        value={formData.assignedToId}
+                        onChange={(e) => {
+                          const repId = e.target.value;
+                          const repObj = salesReps.find(
+                            (s) => (s._id || s.id) === repId,
+                          );
+                          setFormData({
+                            ...formData,
+                            assignedToId: repId,
+                            assignedToName:
+                              repObj?.name ||
+                              salesReps[0]?.name ||
+                              "Sales Executive",
+                          });
+                        }}
+                        className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#F95721]"
+                      >
+                        <option value="">-- Select Sales Executive --</option>
+                        {salesReps.map((r) => (
+                          <option key={r._id || r.id} value={r._id || r.id}>
+                            {r.name} ({r.email || "Sales"})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
-                )}
+                </div>
+              </div>
+
+              {/* Bottom Reference Section: Location Map + Nearby Businesses */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3 flex flex-col justify-between">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-emerald-600" />
+                      <h3 className="text-xs font-black text-slate-900">
+                        Location on Map (Reference Only)
+                      </h3>
+                    </div>
+
+                    <a
+                      href="https://maps.google.com"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-bold text-[#F95721] hover:underline flex items-center gap-1"
+                    >
+                      <span>View in Google Maps</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+
+                  <div className="relative w-full h-44 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 flex items-center justify-center">
+                    <div className="absolute inset-0 bg-[#eef3f7] opacity-80" />
+                    <div className="absolute top-1/2 left-0 right-0 h-4 bg-slate-300 -translate-y-1/2 transform -rotate-12" />
+                    <div className="absolute top-0 bottom-0 left-1/3 w-3 bg-slate-300" />
+                    <div className="absolute bottom-6 left-12 text-[10px] font-bold text-slate-500">
+                      Main Road
+                    </div>
+
+                    <div className="relative z-10 flex flex-col items-center">
+                      <div className="px-2.5 py-1 rounded-md bg-white border border-rose-200 shadow-md text-[10px] font-black text-slate-900 flex items-center gap-1 whitespace-nowrap mb-1">
+                        <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping" />
+                        <span>{formData.businessName}</span>
+                      </div>
+                      <MapPin className="w-6 h-6 text-rose-600 fill-rose-600 -mt-1" />
+                    </div>
+
+                    <div className="absolute bottom-3 left-3 flex flex-col bg-white border border-slate-200 rounded-lg overflow-hidden shadow-xs">
+                      <button className="px-2 py-1 hover:bg-slate-100 font-bold text-xs text-slate-700">
+                        +
+                      </button>
+                      <div className="w-full h-px bg-slate-200" />
+                      <button className="px-2 py-1 hover:bg-slate-100 font-bold text-xs text-slate-700">
+                        -
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3 flex flex-col justify-between">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                      <h3 className="text-xs font-black text-slate-900">
+                        Nearby Businesses (Same Street)
+                      </h3>
+                    </div>
+
+                    <button
+                      onClick={() =>
+                        showToast("Showing all same-street businesses")
+                      }
+                      className="text-xs font-bold text-[#F95721] hover:text-[#e84915] flex items-center gap-1"
+                    >
+                      <span>View All</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {nearbyBusinesses.length > 0 ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {nearbyBusinesses.map((shop, i) => (
+                        <div
+                          key={i}
+                          className="rounded-xl overflow-hidden border border-slate-200 bg-white hover:shadow-sm transition-all"
+                        >
+                          <div className="h-20 w-full bg-slate-900 flex items-center justify-center">
+                            {shop.photoUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={shop.photoUrl}
+                                alt=""
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <ImageIcon className="w-6 h-6 text-slate-500" />
+                            )}
+                          </div>
+                          <div className="p-2 text-center">
+                            <div className="text-[11px] font-black text-slate-900 truncate">
+                              {shop.businessName}
+                            </div>
+                            <div className="text-[10px] text-slate-400 font-medium truncate">
+                              {shop.categoryLabel || shop.zone}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-8 text-center text-slate-400 text-xs">
+                      No other businesses recorded in this area / zone yet.
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Bottom Fixed Action Footer Bar (Pinned at bottom of viewport) */}
-          <div className="sticky bottom-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 sm:px-6 py-3.5 shadow-xl w-full">
-            <div className="max-w-[1600px] mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setUploadStep(2);
-                  setCurrentView("photos");
-                }}
-                className="px-4 py-2.5 rounded-sm border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-2 transition-colors cursor-pointer shrink-0"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <div className="text-left leading-tight">
-                  <div className="text-[11px] text-slate-400 font-medium">
-                    Previous
-                  </div>
-                  <div>Verify Photos (Step 2)</div>
-                </div>
-              </button>
-
-              <div className="flex items-center gap-3 flex-wrap justify-center">
-                {photosQueue.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => handleDeletePhotoFromQueue(currentIndex)}
-                    className="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-2 transition-colors cursor-pointer"
-                    title="Delete this photo from pending queue"
-                  >
-                    <Trash2 className="w-4 h-4 text-rose-600" />
-                    <span>Delete Photo</span>
-                  </button>
-                )}
-
+            {/* Bottom Fixed Action Footer Bar (Pinned at bottom of viewport) */}
+            <div className="sticky bottom-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 sm:px-6 py-3.5 shadow-xl w-full">
+              <div className="max-w-[1600px] mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => {
-                    showToast("Draft saved locally!", "info");
+                    setUploadStep(2);
+                    setCurrentView("photos");
                   }}
-                  className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-xs flex items-center gap-2 transition-colors"
+                  className="px-4 py-2.5 rounded-sm border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-2 transition-colors cursor-pointer shrink-0"
                 >
-                  <Save className="w-4 h-4 text-slate-500" />
-                  <span>Save as Draft</span>
+                  <ChevronLeft className="w-4 h-4" />
+                  <div className="text-left leading-tight">
+                    <div className="text-[11px] text-slate-400 font-medium">
+                      Previous
+                    </div>
+                    <div>Verify Photos (Step 2)</div>
+                  </div>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleVerifyAndDispatch}
-                  disabled={isSubmitting || isCheckingDuplicate}
-                  className="px-8 py-2.5 rounded-xl bg-[#F95721] hover:bg-[#e84915] text-white font-black text-xs shadow-md shadow-orange-500/20 flex items-center gap-2 transition-all disabled:opacity-50"
-                >
-                  {isSubmitting || isCheckingDuplicate ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span>Saving &amp; Assigning...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Check className="w-4 h-4 stroke-[3]" />
-                      <span>Save &amp; Assign Lead</span>
-                    </>
+                <div className="flex items-center gap-3 flex-wrap justify-center">
+                  {photosQueue.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePhotoFromQueue(currentIndex)}
+                      className="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-2 transition-colors cursor-pointer"
+                      title="Delete this photo from pending queue"
+                    >
+                      <Trash2 className="w-4 h-4 text-rose-600" />
+                      <span>Delete Photo</span>
+                    </button>
                   )}
-                </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      showToast("Draft saved locally!", "info");
+                    }}
+                    className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-xs flex items-center gap-2 transition-colors"
+                  >
+                    <Save className="w-4 h-4 text-slate-500" />
+                    <span>Save as Draft</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleVerifyAndDispatch}
+                    disabled={isSubmitting || isCheckingDuplicate}
+                    className="px-8 py-2.5 rounded-xl bg-[#F95721] hover:bg-[#e84915] text-white font-black text-xs shadow-md shadow-orange-500/20 flex items-center gap-2 transition-all disabled:opacity-50"
+                  >
+                    {isSubmitting || isCheckingDuplicate ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <span>Saving &amp; Assigning...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-4 h-4 stroke-[3]" />
+                        <span>Save &amp; Assign Lead</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
         )}
 
         {/* ========================================================================= */}
@@ -4126,387 +4719,406 @@ export default function DataOperatorPage() {
         {/* ========================================================================= */}
         {currentView === "leads" && (
           <div className="p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6 max-w-[1600px] mx-auto w-full animate-fade-in min-w-0">
-            {/* Header & 4-Step Stepper (All 4 complete/step 4 active) */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-6 pb-3 border-b border-slate-200/80 min-w-0">
-              <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#F95721] text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
-                  <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                </div>
-                <div className="min-w-0">
-                  <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
-                    Lead Created Successfully
-                  </h1>
-                  <p className="text-xs sm:text-sm font-medium text-slate-500 truncate">
-                    The business has been saved and assigned to the sales executive
-                  </p>
-                </div>
-              </div>
-
-              {/* 4-Step Stepper Header */}
-              <div className="w-full lg:w-auto shrink-0">
-                {renderStepper(4)}
-              </div>
-            </div>
-
-            {/* Lead fallback so Screen 4 always has valid lead data */}
-            {(() => {
-              const activeLead = lastCreatedLead || (recentEntries.length > 0 ? {
-                leadNumber: recentEntries[0].leadId || "LD-8902",
-                businessName: recentEntries[0].businessName || "Royal Enterprises",
-                ownerName: recentEntries[0].ownerName || "Rajesh Kumar",
-                phone: recentEntries[0].phone || "+91 98765 43210",
-                categoryLabel: recentEntries[0].categoryLabel || "Retail Store",
-                area: recentEntries[0].area || "Central Market",
-                zone: recentEntries[0].zone || "North Zone",
-                assignedToName: recentEntries[0].assignedToName || "Amit Sharma (Sales Executive)",
-                createdByName: `${currentUser?.name || "Data Operator"} (Data Operator)`,
-                createdAt: "Just now",
-                photoName: "Shop Front Photo",
-                photoUrl: recentEntries[0].photoUrl || null,
-              } : {
-                leadNumber: "LD-8902",
-                businessName: "Sample Enterprises",
-                ownerName: "Business Owner",
-                phone: "+91 98765 43210",
-                categoryLabel: "Retail Store",
-                area: "Market Square",
-                zone: "Zone A",
-                assignedToName: "Sales Executive",
-                createdByName: `${currentUser?.name || "Data Operator"} (Data Operator)`,
-                createdAt: "Just now",
-                photoName: "Shop Front Photo",
-                photoUrl: null,
-              });
-
-              return activeLead ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5 items-stretch">
-                {/* Card 1: Success Confetti Banner & 5-Second Celebration Blast */}
-                <div
-                  className={`md:col-span-1 xl:col-span-4 rounded-sm p-6 flex flex-col items-center justify-center text-center space-y-4 relative overflow-hidden transition-all duration-500 ${
-                    showCelebrationBlast
-                      ? "bg-linear-to-b from-amber-500/10 via-orange-500/5 to-emerald-500/10 border-2 border-amber-400 shadow-xl shadow-amber-500/20 ring-4 ring-amber-400/20"
-                      : "bg-white border border-slate-200/90 shadow-2xs"
-                  }`}
-                >
-                  {/* Canvas Confetti Explosion Engine (Active for 5 Seconds) */}
-                  <CelebrationConfettiCanvas active={showCelebrationBlast} />
-                  {/* Center Blast Stage */}
-                  <div className="relative flex items-center justify-center my-2 w-28 h-28 z-20">
-                    {/* Radiating Shockwaves (When Active) */}
-                    {showCelebrationBlast && (
-                      <>
-                        <div className="absolute w-20 h-20 rounded-full border-2 border-amber-400 animate-ping pointer-events-none opacity-75" />
-                        <div className="absolute w-24 h-24 rounded-full border-2 border-orange-500 animate-pulse pointer-events-none opacity-60" />
-                        <div className="absolute w-28 h-28 rounded-full bg-linear-to-r from-amber-400/20 via-orange-500/20 to-emerald-400/20 blur-xl animate-pulse pointer-events-none" />
-                      </>
-                    )}
-
-                    {/* Central Checkmark Badge with Pop Animation */}
-                    <div
-                      className={`relative z-20 w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-transform ${
-                        showCelebrationBlast
-                          ? "bg-linear-to-tr from-emerald-500 via-emerald-400 to-teal-400 text-white shadow-emerald-500/40 text-3xl font-black ring-4 ring-emerald-300 animate-celebration-pop scale-110"
-                          : "bg-emerald-500 text-white shadow-emerald-500/20 text-2xl font-black ring-2 ring-emerald-200"
-                      }`}
-                    >
-                      ✓
-                    </div>
-
-                    {/* Confetti & Particle Blast (Shoots 360-degrees for 5 seconds) */}
-                    {showCelebrationBlast ? (
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-                        {/* Confetti Rectangles & Dots */}
-                        {CELEBRATION_PARTICLES.map((p) => (
-                          <span
-                            key={p.id}
-                            className={`absolute ${p.size} ${p.color} animate-confetti-burst rounded-xs shadow-xs`}
-                            style={{
-                              "--blast-x": p.x,
-                              "--blast-y": p.y,
-                              "--blast-r": p.r,
-                              animationDelay: p.delay,
-                            }}
-                          />
-                        ))}
-                        {/* Shiny Stars & Sparkles */}
-                        {CELEBRATION_STARS.map((s) => (
-                          <span
-                            key={s.id}
-                            className={`absolute font-black text-sm select-none ${s.color} animate-confetti-burst`}
-                            style={{
-                              "--blast-x": s.x,
-                              "--blast-y": s.y,
-                              "--blast-r": "180deg",
-                              animationDelay: s.delay,
-                            }}
-                          >
-                            {s.text}
-                          </span>
-                        ))}
-                      </div>
-                    ) : (
-                      /* Static decorative dots when resting */
-                      <div className="pointer-events-none">
-                        <span className="absolute -top-1 -left-2 w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                        <span className="absolute -top-1 -right-2 w-2.5 h-2.5 rounded-full bg-amber-400" />
-                        <span className="absolute -bottom-1 -left-3 w-2 h-2 rounded-full bg-rose-400" />
-                        <span className="absolute -bottom-2 -right-2 w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
-                        <span className="absolute top-4 -left-5 w-3 h-1 rounded-full bg-emerald-400 rotate-45" />
-                        <span className="absolute top-3 -right-5 w-3 h-1 rounded-full bg-orange-400 -rotate-45" />
-                      </div>
-                    )}
+            {/* Header: show confirmation banner + stepper ONLY right after creating a lead */}
+            {showLeadCreatedSuccess && lastCreatedLead ? (
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-6 pb-3 border-b border-slate-200/80 min-w-0">
+                <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#F95721] text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
+                    <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                   </div>
-
-                  <div className="relative z-20">
-                    <h3
-                      className={`text-lg font-black transition-colors ${
-                        showCelebrationBlast ? "text-orange-600" : "text-slate-900"
-                      }`}
-                    >
-                      Lead Created Successfully!
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1 max-w-[260px]">
-                      Business details have been saved and assigned to{" "}
-                      <span className="font-bold text-slate-800">
-                        {activeLead.assignedToName}
-                      </span>
+                  <div className="min-w-0">
+                    <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
+                      Lead Created Successfully
+                    </h1>
+                    <p className="text-xs sm:text-sm font-medium text-slate-500 truncate">
+                      The business has been saved and assigned to the sales
+                      executive
                     </p>
                   </div>
+                </div>
 
-                  <div className="w-full space-y-2 pt-2">
-                    <button
-                      onClick={() => {
-                        if (photosQueue.length > 0) {
-                          selectPhotoItem(0);
-                          setUploadStep(3);
-                          setCurrentView("review");
-                        } else {
-                          setUploadStep(1);
-                          setCurrentView("photos");
-                        }
-                      }}
-                      className="w-full py-3 rounded-xl bg-[#F95721] hover:bg-[#e84915] text-white font-black text-xs shadow-md shadow-orange-500/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                    >
-                      <span>Add Next Lead</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        const el = document.getElementById(
-                          "created-leads-ledger",
-                        );
-                        if (el) el.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      className="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
-                    >
-                      <FileText className="w-3.5 h-3.5 text-slate-500" />
-                      <span>View All My Leads</span>
-                    </button>
+                {/* 4-Step Stepper Header */}
+                <div className="w-full lg:w-auto shrink-0">
+                  {renderStepper(4)}
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-3 border-b border-slate-200/80 min-w-0">
+                <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#F95721] text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
+                    <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                  </div>
+                  <div className="min-w-0">
+                    <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
+                      My Created Leads
+                    </h1>
+                    <p className="text-xs sm:text-sm font-medium text-slate-500 truncate">
+                      View, filter, and export created leads
+                    </p>
                   </div>
                 </div>
 
-                {/* Card 2: Lead Details Card */}
-                <div className="md:col-span-1 xl:col-span-5 bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs flex flex-col justify-between space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-[#F95721]" />
-                      <h3 className="text-xs font-black text-slate-900">
-                        Lead Details
-                      </h3>
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                        {activeLead.leadNumber}
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                      Assigned
-                    </span>
-                  </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (photosQueue.length > 0) {
+                      selectPhotoItem(0);
+                      setUploadStep(3);
+                      setCurrentView("review");
+                    } else {
+                      setUploadStep(1);
+                      setCurrentView("photos");
+                    }
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F95721] hover:bg-[#e84915] text-white font-bold text-xs shadow-sm transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Create New Lead</span>
+                </button>
+              </div>
+            )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
-                    <div className="sm:col-span-5 h-44 rounded-xl overflow-hidden bg-slate-900 relative flex items-center justify-center">
-                      {activeLead.photoUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={activeLead.photoUrl}
-                          alt=""
-                          className="w-full h-full object-cover"
-                        />
+            {/* Confirmation cards: shown ONLY immediately after a lead is created */}
+            {showLeadCreatedSuccess && lastCreatedLead && (() => {
+              const activeLead = lastCreatedLead;
+
+              return activeLead ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5 items-stretch">
+                  {/* Card 1: Success Banner & Confetti */}
+                  <div
+                    className={`md:col-span-1 xl:col-span-4 rounded-sm p-6 flex flex-col items-center justify-center text-center space-y-4 relative overflow-hidden transition-all duration-500 ${
+                      showCelebrationBlast
+                        ? "bg-linear-to-b from-amber-500/10 via-orange-500/5 to-emerald-500/10 border-2 border-amber-400 shadow-xl shadow-amber-500/20 ring-4 ring-amber-400/20"
+                        : "bg-white border border-slate-200/90 shadow-2xs"
+                    }`}
+                  >
+                    {/* Canvas Confetti (Active for 5 Seconds) */}
+                    <CelebrationConfettiCanvas active={showCelebrationBlast} />
+                    {/* Center Blast Stage */}
+                    <div className="relative flex items-center justify-center my-2 w-28 h-28 z-20">
+                      {/* Radiating Shockwaves (When Active) */}
+                      {showCelebrationBlast && (
+                        <>
+                          <div className="absolute w-20 h-20 rounded-full border-2 border-amber-400 animate-ping pointer-events-none opacity-75" />
+                          <div className="absolute w-24 h-24 rounded-full border-2 border-orange-500 animate-pulse pointer-events-none opacity-60" />
+                          <div className="absolute w-28 h-28 rounded-full bg-linear-to-r from-amber-400/20 via-orange-500/20 to-emerald-400/20 blur-xl animate-pulse pointer-events-none" />
+                        </>
+                      )}
+
+                      {/* Central Checkmark Badge with Pop Animation */}
+                      <div
+                        className={`relative z-20 w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-transform ${
+                          showCelebrationBlast
+                            ? "bg-linear-to-tr from-emerald-500 via-emerald-400 to-teal-400 text-white shadow-emerald-500/40 text-3xl font-black ring-4 ring-emerald-300 animate-celebration-pop scale-110"
+                            : "bg-emerald-500 text-white shadow-emerald-500/20 text-2xl font-black ring-2 ring-emerald-200"
+                        }`}
+                      >
+                        ✓
+                      </div>
+
+                      {/* Confetti & Particle Blast (Shoots 360-degrees for 5 seconds) */}
+                      {showCelebrationBlast ? (
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                          {/* Confetti Rectangles & Dots */}
+                          {CELEBRATION_PARTICLES.map((p) => (
+                            <span
+                              key={p.id}
+                              className={`absolute ${p.size} ${p.color} animate-confetti-burst rounded-xs shadow-xs`}
+                              style={{
+                                "--blast-x": p.x,
+                                "--blast-y": p.y,
+                                "--blast-r": p.r,
+                                animationDelay: p.delay,
+                              }}
+                            />
+                          ))}
+                          {/* Shiny Stars & Sparkles */}
+                          {CELEBRATION_STARS.map((s) => (
+                            <span
+                              key={s.id}
+                              className={`absolute font-black text-sm select-none ${s.color} animate-confetti-burst`}
+                              style={{
+                                "--blast-x": s.x,
+                                "--blast-y": s.y,
+                                "--blast-r": "180deg",
+                                animationDelay: s.delay,
+                              }}
+                            >
+                              {s.text}
+                            </span>
+                          ))}
+                        </div>
                       ) : (
-                        <ImageIcon className="w-10 h-10 text-slate-600" />
+                        /* Static decorative dots when resting */
+                        <div className="pointer-events-none">
+                          <span className="absolute -top-1 -left-2 w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+                          <span className="absolute -top-1 -right-2 w-2.5 h-2.5 rounded-full bg-amber-400" />
+                          <span className="absolute -bottom-1 -left-3 w-2 h-2 rounded-full bg-rose-400" />
+                          <span className="absolute -bottom-2 -right-2 w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
+                          <span className="absolute top-4 -left-5 w-3 h-1 rounded-full bg-emerald-400 rotate-45" />
+                          <span className="absolute top-3 -right-5 w-3 h-1 rounded-full bg-orange-400 -rotate-45" />
+                        </div>
                       )}
                     </div>
 
-                    <div className="sm:col-span-7 space-y-1.5 text-xs">
-                      <div className="flex justify-between">
-                        <span className="text-slate-400 font-medium">
-                          Business Name
-                        </span>
-                        <span className="font-black text-slate-900 text-right">
-                          {activeLead.businessName}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between">
-                        <span className="text-slate-400 font-medium">
-                          Owner Name
-                        </span>
-                        <span className="font-bold text-slate-800 text-right">
-                          {activeLead.ownerName || "—"}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center">
-                        <span className="text-slate-400 font-medium">
-                          Mobile Number
-                        </span>
-                        <span className="font-black text-slate-900 flex items-center gap-1">
-                          <span>{activeLead.phone}</span>
-                          <CheckCircle className="w-3.5 h-3.5 text-emerald-500 inline" />
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between">
-                        <span className="text-slate-400 font-medium">
-                          Category
-                        </span>
-                        <span className="font-bold text-slate-800 text-right">
-                          {activeLead.categoryLabel || "General"}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between">
-                        <span className="text-slate-400 font-medium">
-                          Area &amp; Zone
-                        </span>
-                        <span className="font-bold text-slate-800 text-right">
-                          {activeLead.area} &gt; {activeLead.zone}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center pt-1 border-t border-slate-100">
-                        <span className="text-slate-400 font-medium">
-                          Assigned To
-                        </span>
-                        <span className="font-bold text-slate-800 flex items-center gap-1">
-                          <span className="w-4 h-4 rounded-full bg-rose-500 text-white font-bold text-[9px] flex items-center justify-center">
-                            {(activeLead.assignedToName || "SE")
-                              .slice(0, 2)
-                              .toUpperCase()}
-                          </span>
-                          <span>{activeLead.assignedToName}</span>
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between">
-                        <span className="text-slate-400 font-medium">
-                          Created By
-                        </span>
-                        <span className="font-bold text-slate-700 text-right">
-                          {activeLead.createdByName}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between">
-                        <span className="text-slate-400 font-medium">
-                          Created At
-                        </span>
-                        <span className="font-bold text-slate-700 text-right">
-                          {activeLead.createdAt}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card 3: Entry Timeline */}
-                <div className="md:col-span-2 xl:col-span-3 bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3 flex flex-col justify-between">
-                  <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                    <Clock className="w-4 h-4 text-[#F95721]" />
-                    <h3 className="text-xs font-black text-slate-900">
-                      Entry Timeline
-                    </h3>
-                  </div>
-
-                  <div className="space-y-3 text-xs">
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-6 h-6 rounded-full bg-orange-50 text-[#F95721] flex items-center justify-center shrink-0 mt-0.5">
-                        <ImageIcon className="w-3.5 h-3.5" />
-                      </div>
-                      <div>
-                        <div className="font-black text-slate-900">
-                          Photo Ingested
-                        </div>
-                        <div className="text-[10px] text-slate-400">
-                          {activeLead.createdAt} &middot;{" "}
-                          {activeLead.photoName || "Market Photo"}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                        <FileText className="w-3.5 h-3.5" />
-                      </div>
-                      <div>
-                        <div className="font-black text-slate-900">
-                          Details Captured
-                        </div>
-                        <div className="text-[10px] text-slate-400">
-                          {activeLead.createdAt} &middot;{" "}
-                          {activeLead.businessName}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                        <CheckCircle className="w-3.5 h-3.5" />
-                      </div>
-                      <div>
-                        <div className="font-black text-slate-900">
-                          Duplicate Check Passed
-                        </div>
-                        <div className="text-[10px] text-slate-400">
-                          {activeLead.createdAt} &middot; Verified unique
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                        <Check className="w-3.5 h-3.5 stroke-[3]" />
-                      </div>
-                      <div>
-                        <div className="font-black text-slate-900">
-                          Lead Created
-                        </div>
-                        <div className="text-[10px] text-slate-400">
-                          {activeLead.createdAt} &middot; Saved to DB
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-6 h-6 rounded-full bg-orange-50 text-[#F95721] flex items-center justify-center shrink-0 mt-0.5">
-                        <Send className="w-3.5 h-3.5" />
-                      </div>
-                      <div>
-                        <div className="font-black text-slate-900">
-                          Assigned to Executive
-                        </div>
-                        <div className="text-[10px] text-slate-400">
-                          {activeLead.createdAt} &middot;{" "}
+                    <div className="relative z-20">
+                      <h3
+                        className={`text-lg font-black transition-colors ${
+                          showCelebrationBlast
+                            ? "text-orange-600"
+                            : "text-slate-900"
+                        }`}
+                      >
+                        Lead Created Successfully!
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1 max-w-[260px]">
+                        Business details have been saved and assigned to{" "}
+                        <span className="font-bold text-slate-800">
                           {activeLead.assignedToName}
+                        </span>
+                      </p>
+                    </div>
+
+                    <div className="w-full space-y-2 pt-2">
+                      <button
+                        onClick={() => {
+                          if (photosQueue.length > 0) {
+                            selectPhotoItem(0);
+                            setUploadStep(3);
+                            setCurrentView("review");
+                          } else {
+                            setUploadStep(1);
+                            setCurrentView("photos");
+                          }
+                        }}
+                        className="w-full py-3 rounded-xl bg-[#F95721] hover:bg-[#e84915] text-white font-black text-xs shadow-md shadow-orange-500/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      >
+                        <span>Add Next Lead</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setShowLeadCreatedSuccess(false);
+                          const el = document.getElementById(
+                            "created-leads-ledger",
+                          );
+                          if (el) el.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        className="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-slate-500" />
+                        <span>View All My Leads</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Card 2: Lead Details Card */}
+                  <div className="md:col-span-1 xl:col-span-5 bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs flex flex-col justify-between space-y-3">
+                    <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                      <div className="flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-[#F95721]" />
+                        <h3 className="text-xs font-black text-slate-900">
+                          Lead Details
+                        </h3>
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                          {activeLead.leadNumber}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                        Assigned
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+                      <div className="sm:col-span-5 h-44 rounded-xl overflow-hidden bg-slate-900 relative flex items-center justify-center">
+                        {activeLead.photoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={activeLead.photoUrl}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <ImageIcon className="w-10 h-10 text-slate-600" />
+                        )}
+                      </div>
+
+                      <div className="sm:col-span-7 space-y-1.5 text-xs">
+                        <div className="flex justify-between">
+                          <span className="text-slate-400 font-medium">
+                            Business Name
+                          </span>
+                          <span className="font-black text-slate-900 text-right">
+                            {activeLead.businessName}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between">
+                          <span className="text-slate-400 font-medium">
+                            Owner Name
+                          </span>
+                          <span className="font-bold text-slate-800 text-right">
+                            {activeLead.ownerName || "—"}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center">
+                          <span className="text-slate-400 font-medium">
+                            Mobile Number
+                          </span>
+                          <span className="font-black text-slate-900 flex items-center gap-1">
+                            <span>{activeLead.phone}</span>
+                            <CheckCircle className="w-3.5 h-3.5 text-emerald-500 inline" />
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between">
+                          <span className="text-slate-400 font-medium">
+                            Category
+                          </span>
+                          <span className="font-bold text-slate-800 text-right">
+                            {activeLead.categoryLabel || "General"}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between">
+                          <span className="text-slate-400 font-medium">
+                            Area &amp; Zone
+                          </span>
+                          <span className="font-bold text-slate-800 text-right">
+                            {activeLead.area} &gt; {activeLead.zone}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center pt-1 border-t border-slate-100">
+                          <span className="text-slate-400 font-medium">
+                            Assigned To
+                          </span>
+                          <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                            <ExecutiveAvatar
+                              src={resolveSalesRepAvatar(
+                                activeLead.assignedToId,
+                                activeLead.assignedToName,
+                                activeLead.assignedToAvatar,
+                              )}
+                              name={activeLead.assignedToName}
+                              sizeClass="w-5 h-5"
+                              bgClass="bg-rose-500"
+                              textClass="text-[9px]"
+                            />
+                            <span>{activeLead.assignedToName}</span>
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between">
+                          <span className="text-slate-400 font-medium">
+                            Created By
+                          </span>
+                          <span className="font-bold text-slate-700 text-right">
+                            {activeLead.createdByName}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between">
+                          <span className="text-slate-400 font-medium">
+                            Created At
+                          </span>
+                          <span className="font-bold text-slate-700 text-right">
+                            {activeLead.createdAt}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 3: Entry Timeline */}
+                  <div className="md:col-span-2 xl:col-span-3 bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3 flex flex-col justify-between">
+                    <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
+                      <Clock className="w-4 h-4 text-[#F95721]" />
+                      <h3 className="text-xs font-black text-slate-900">
+                        Entry Timeline
+                      </h3>
+                    </div>
+
+                    <div className="space-y-3 text-xs">
+                      <div className="flex items-start gap-2.5">
+                        <div className="w-6 h-6 rounded-full bg-orange-50 text-[#F95721] flex items-center justify-center shrink-0 mt-0.5">
+                          <ImageIcon className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="font-black text-slate-900">
+                            Photo Ingested
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {activeLead.createdAt} &middot;{" "}
+                            {activeLead.photoName || "Market Photo"}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-2.5">
+                        <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                          <FileText className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="font-black text-slate-900">
+                            Details Captured
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {activeLead.createdAt} &middot;{" "}
+                            {activeLead.businessName}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-2.5">
+                        <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                          <CheckCircle className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="font-black text-slate-900">
+                            Duplicate Check Passed
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {activeLead.createdAt} &middot; Verified unique
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-2.5">
+                        <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        </div>
+                        <div>
+                          <div className="font-black text-slate-900">
+                            Lead Created
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {activeLead.createdAt} &middot; Saved to DB
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-2.5">
+                        <div className="w-6 h-6 rounded-full bg-orange-50 text-[#F95721] flex items-center justify-center shrink-0 mt-0.5">
+                          <Send className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="font-black text-slate-900">
+                            Assigned to Executive
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {activeLead.createdAt} &middot;{" "}
+                            {activeLead.assignedToName}
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
               ) : null;
             })()}
-
 
             {/* Bottom Table: Today's Created Leads with Date Filter */}
             <div
@@ -4517,19 +5129,25 @@ export default function DataOperatorPage() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <FileText className="w-5 h-5 text-[#F95721] shrink-0" />
                   <h3 className="text-sm font-black text-slate-900">
-                    {leadsFilterDate ? "Created Leads" : "Today's Created Leads"}
+                    {leadsFilterDate
+                      ? "Created Leads"
+                      : "Today's Created Leads"}
                   </h3>
                   <span className="text-[11px] font-bold text-slate-500 bg-slate-100 border border-slate-200/80 px-2 py-0.5 rounded-full">
-                    {filteredRecentEntries.length} {filteredRecentEntries.length === 1 ? "lead" : "leads"}
+                    {filteredRecentEntries.length}{" "}
+                    {filteredRecentEntries.length === 1 ? "lead" : "leads"}
                   </span>
                   {leadsFilterDate && (
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full">
                       <span>
                         📅{" "}
-                        {new Date(leadsFilterDate + "T00:00:00").toLocaleDateString(
-                          "en-GB",
-                          { day: "numeric", month: "short", year: "numeric" },
-                        )}
+                        {new Date(
+                          leadsFilterDate + "T00:00:00",
+                        ).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
                       </span>
                       <button
                         type="button"
@@ -4569,7 +5187,10 @@ export default function DataOperatorPage() {
                         onClick={() => {
                           const today = new Date();
                           const y = today.getFullYear();
-                          const m = String(today.getMonth() + 1).padStart(2, "0");
+                          const m = String(today.getMonth() + 1).padStart(
+                            2,
+                            "0",
+                          );
                           const d = String(today.getDate()).padStart(2, "0");
                           setLeadsFilterDate(`${y}-${m}-${d}`);
                         }}
@@ -4673,28 +5294,54 @@ export default function DataOperatorPage() {
                     <tr className="border-b border-slate-200/80 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                       <th className="py-2.5 px-3 whitespace-nowrap">#</th>
                       <th className="py-2.5 px-3 whitespace-nowrap">LEAD ID</th>
-                      <th className="py-2.5 px-3 whitespace-nowrap">BUSINESS NAME</th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">
+                        BUSINESS NAME
+                      </th>
                       <th className="py-2.5 px-3 whitespace-nowrap">AREA</th>
                       <th className="py-2.5 px-3 whitespace-nowrap">ZONE</th>
-                      <th className="py-2.5 px-3 whitespace-nowrap">CATEGORY</th>
-                      <th className="py-2.5 px-3 whitespace-nowrap">ASSIGNED TO</th>
-                      <th className="py-2.5 px-3 whitespace-nowrap">CREATED AT</th>
-                      <th className="py-2.5 px-3 whitespace-nowrap">ENTRY TIME</th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">
+                        CATEGORY
+                      </th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">
+                        ASSIGNED TO
+                      </th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">
+                        CREATED AT
+                      </th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">
+                        ENTRY TIME
+                      </th>
                       <th className="py-2.5 px-3 whitespace-nowrap">STATUS</th>
                       <th className="py-2.5 px-3 whitespace-nowrap">PHOTO</th>
-                      <th className="py-2.5 px-3 text-right whitespace-nowrap">ACTIONS</th>
+                      <th className="py-2.5 px-3 text-right whitespace-nowrap">
+                        ACTIONS
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredRecentEntries.length > 0 ? (
-                      filteredRecentEntries.map((row, idx) => (
-                        <tr
-                          key={row.id || idx}
-                          className="hover:bg-slate-50/70 transition-colors"
-                        >
-                          <td className="py-3 px-3 font-semibold text-slate-500 whitespace-nowrap">
-                            {idx + 1}
-                          </td>
+                      (() => {
+                        const safeMyLeadsPage = Math.min(
+                          myLeadsPage,
+                          Math.max(
+                            1,
+                            Math.ceil(
+                              filteredRecentEntries.length / myLeadsPageSize,
+                            ),
+                          ),
+                        );
+                        const myLeadsStart =
+                          (safeMyLeadsPage - 1) * myLeadsPageSize;
+                        return filteredRecentEntries
+                          .slice(myLeadsStart, myLeadsStart + myLeadsPageSize)
+                          .map((row, idx) => (
+                            <tr
+                              key={row.id || idx}
+                              className="hover:bg-slate-50/70 transition-colors"
+                            >
+                              <td className="py-3 px-3 font-semibold text-slate-500 whitespace-nowrap">
+                                {myLeadsStart + idx + 1}
+                              </td>
                           <td className="py-3 px-3 font-bold text-slate-700 whitespace-nowrap">
                             {row.leadId}
                           </td>
@@ -4719,13 +5366,18 @@ export default function DataOperatorPage() {
                           </td>
                           <td className="py-3 px-3 whitespace-nowrap">
                             <div className="flex items-center gap-2">
-                              <span
-                                className={`w-6 h-6 rounded-full ${
-                                  row.assignedToColor || "bg-rose-500"
-                                } text-white font-bold text-[10px] flex items-center justify-center shrink-0`}
-                              >
-                                {row.assignedToInitials}
-                              </span>
+                              <ExecutiveAvatar
+                                src={resolveSalesRepAvatar(
+                                  row.assignedToId,
+                                  row.assignedToName,
+                                  row.assignedToAvatar,
+                                )}
+                                name={row.assignedToName}
+                                initials={row.assignedToInitials}
+                                sizeClass="w-6 h-6"
+                                bgClass={row.assignedToColor || "bg-rose-500"}
+                                textClass="text-[10px]"
+                              />
                               <span className="font-bold text-slate-800">
                                 {row.assignedToName}
                               </span>
@@ -4770,8 +5422,9 @@ export default function DataOperatorPage() {
                               <Eye className="w-4 h-4" />
                             </button>
                           </td>
-                        </tr>
-                      ))
+                            </tr>
+                          ));
+                      })()
                     ) : (
                       <tr>
                         <td
@@ -4807,6 +5460,14 @@ export default function DataOperatorPage() {
                   </tbody>
                 </table>
               </div>
+              <LeadsPaginationBar
+                currentPage={myLeadsPage}
+                totalItems={filteredRecentEntries.length}
+                pageSize={myLeadsPageSize}
+                onPageChange={setMyLeadsPage}
+                onPageSizeChange={setMyLeadsPageSize}
+                pageSizeOptions={[10, 25, 50, 100]}
+              />
             </div>
           </div>
         )}
@@ -4822,10 +5483,10 @@ export default function DataOperatorPage() {
                 <div className="flex items-center gap-2 mb-1">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
                     <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
-                    Admin Synchronized Territories
+                    Admin Territories
                   </span>
                   <span className="text-[11px] font-semibold text-slate-400">
-                    Live Coverage Directory
+                    Coverage Directory
                   </span>
                 </div>
                 <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -4833,9 +5494,8 @@ export default function DataOperatorPage() {
                   Area &amp; Zone Status
                 </h1>
                 <p className="text-xs text-slate-500 mt-1 font-medium">
-                  All geographical areas and sub-locality zones configured by
-                  the administrator for field photo capture and automatic sales
-                  representative dispatch.
+                  Areas and zones set up by the admin for field photo capture
+                  and sales rep assignment.
                 </p>
               </div>
 
@@ -4955,9 +5615,7 @@ export default function DataOperatorPage() {
                   onChange={(e) => setCoverageFilterArea(e.target.value)}
                   className="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none cursor-pointer"
                 >
-                  <option value="ALL">
-                    All Territories ({areas.length})
-                  </option>
+                  <option value="ALL">All Territories ({areas.length})</option>
                   {areas.map((a) => (
                     <option key={a._id || a.id} value={a.name}>
                       {a.name} ({a.zones?.length || 0} Zones)
@@ -4991,19 +5649,19 @@ export default function DataOperatorPage() {
               </div>
             </div>
 
-            {/* Area & Zones Master Table */}
+            {/* Area & Zones Table */}
             <div className="bg-white border border-slate-200/90 rounded-sm shadow-2xs overflow-hidden">
               <div className="p-5 border-b border-slate-100 flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                    <span>Admin Master Zones Directory</span>
+                    <span>Admin Zones Directory</span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                       {filteredCoverageList.length} Zones Available
                     </span>
                   </h3>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Click &ldquo;Capture Lead&rdquo; to pre-select any zone and
-                    automatically route to the designated sales executive.
+                    Click &ldquo;Capture Lead&rdquo; to pre-select a zone and
+                    assign its sales executive.
                   </p>
                 </div>
               </div>
@@ -5013,14 +5671,26 @@ export default function DataOperatorPage() {
                   <thead>
                     <tr className="border-b border-slate-200/80 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/60">
                       <th className="py-3 px-4 whitespace-nowrap">#</th>
-                      <th className="py-3 px-4 whitespace-nowrap">ZONE / SUB-LOCALITY</th>
-                      <th className="py-3 px-4 whitespace-nowrap">PARENT AREA</th>
-                      <th className="py-3 px-4 whitespace-nowrap">CONFIGURED BY</th>
-                      <th className="py-3 px-4 whitespace-nowrap">DESIGNATED SALES EXECUTIVE</th>
-                      <th className="py-3 px-4 whitespace-nowrap">LEADS CAPTURED</th>
+                      <th className="py-3 px-4 whitespace-nowrap">
+                        ZONE / SUB-LOCALITY
+                      </th>
+                      <th className="py-3 px-4 whitespace-nowrap">
+                        PARENT AREA
+                      </th>
+                      <th className="py-3 px-4 whitespace-nowrap">
+                        CONFIGURED BY
+                      </th>
+                      <th className="py-3 px-4 whitespace-nowrap">
+                        DESIGNATED SALES EXECUTIVE
+                      </th>
+                      <th className="py-3 px-4 whitespace-nowrap">
+                        LEADS CAPTURED
+                      </th>
                       <th className="py-3 px-4 whitespace-nowrap">STATUS</th>
                       <th className="py-3 px-4 whitespace-nowrap">COVERAGE</th>
-                      <th className="py-3 px-4 text-right whitespace-nowrap">ACTION</th>
+                      <th className="py-3 px-4 text-right whitespace-nowrap">
+                        ACTION
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium">
@@ -5066,9 +5736,17 @@ export default function DataOperatorPage() {
                           </td>
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2">
-                              <span className="w-6 h-6 rounded-full bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
-                                {item.assignedRep.slice(0, 2).toUpperCase()}
-                              </span>
+                              <ExecutiveAvatar
+                                src={resolveSalesRepAvatar(
+                                  item.assignedRepId,
+                                  item.assignedRep,
+                                  item.assignedRepAvatar,
+                                )}
+                                name={item.assignedRep}
+                                sizeClass="w-6 h-6"
+                                bgClass="bg-rose-500"
+                                textClass="text-[10px]"
+                              />
                               <div>
                                 <span className="font-bold text-slate-800 block text-xs">
                                   {item.assignedRep}
@@ -5206,7 +5884,7 @@ export default function DataOperatorPage() {
         )}
       </main>
 
-      {/* Duplicate Collision Alert Modal */}
+      {/* Duplicate Lead Modal */}
       {duplicateModal.show && (
         <div className="fixed inset-0 z-60 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 shadow-2xl animate-scale-in border-2 border-amber-300 space-y-4">
@@ -5216,10 +5894,10 @@ export default function DataOperatorPage() {
               </div>
               <div>
                 <h3 className="text-base font-black text-slate-900">
-                  Duplicate Lead Flagged!
+                  Duplicate Lead Found
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Collision detected with existing lead or customer
+                  Matches an existing lead or customer
                 </p>
               </div>
             </div>
@@ -5522,7 +6200,8 @@ export default function DataOperatorPage() {
                     Sequence Counter Settings
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    Prevents naming collisions in database &amp; cloud storage
+                    Prevents duplicate filenames in the database &amp; cloud
+                    storage
                   </p>
                 </div>
               </div>
@@ -5537,13 +6216,19 @@ export default function DataOperatorPage() {
 
             <div className="p-3.5 bg-orange-50/70 border border-orange-200 rounded-2xl space-y-2 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-slate-600 font-medium">Last Assigned Serial:</span>
+                <span className="text-slate-600 font-medium">
+                  Last Assigned Serial:
+                </span>
                 <span className="font-mono font-black text-slate-800">
-                  {globalSerialCounter > 0 ? `IMG-${String(globalSerialCounter).padStart(3, "0")}` : "None (0)"}
+                  {globalSerialCounter > 0
+                    ? `IMG-${String(globalSerialCounter).padStart(3, "0")}`
+                    : "None (0)"}
                 </span>
               </div>
               <div className="flex justify-between items-center pt-1 border-t border-orange-200/60">
-                <span className="text-slate-600 font-medium">Next Upload Starts At:</span>
+                <span className="text-slate-600 font-medium">
+                  Next Upload Starts At:
+                </span>
                 <span className="font-mono font-black text-[#F95721] bg-white px-2 py-0.5 rounded-md border border-orange-200 shadow-2xs">
                   IMG-{String(globalSerialCounter + 1).padStart(3, "0")}
                 </span>
@@ -5555,7 +6240,9 @@ export default function DataOperatorPage() {
                 Set Next Starting Number
               </label>
               <div className="flex items-center gap-2">
-                <span className="font-mono font-bold text-slate-400 text-sm pl-2">IMG-</span>
+                <span className="font-mono font-bold text-slate-400 text-sm pl-2">
+                  IMG-
+                </span>
                 <input
                   type="number"
                   min="1"
@@ -5566,7 +6253,8 @@ export default function DataOperatorPage() {
                 />
               </div>
               <p className="text-[11px] text-slate-400">
-                e.g. Enter 9 to start from IMG-009, 11 to start from IMG-011, or 1 to restart from IMG-001.
+                e.g. Enter 9 to start from IMG-009, 11 to start from IMG-011, or
+                1 to restart from IMG-001.
               </p>
             </div>
 
@@ -5580,7 +6268,11 @@ export default function DataOperatorPage() {
               </button>
               <button
                 type="button"
-                onClick={() => handleSetCustomCounter(customCounterInput || (globalSerialCounter + 1))}
+                onClick={() =>
+                  handleSetCustomCounter(
+                    customCounterInput || globalSerialCounter + 1,
+                  )
+                }
                 className="px-4 py-2.5 rounded-xl bg-[#F95721] hover:bg-[#e84915] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
               >
                 Apply Starting #

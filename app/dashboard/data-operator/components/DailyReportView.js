@@ -91,7 +91,10 @@ export default function DailyReportView({
               area: l.areaId?.name || l.area || "General Area",
               zone: l.zone || "General Zone",
               categoryLabel: l.businessCategory || "General Store",
+              assignedToId: l.assignedToId?._id || l.assignedToId?.id || "",
               assignedToName: l.assignedToId?.name || "Unassigned",
+              assignedToAvatar:
+                l.assignedToId?.avatarUrl || l.assignedToId?.profileImage || null,
               createdAt: l.createdAt
                 ? new Date(l.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
                 : "Today",
@@ -130,6 +133,7 @@ export default function DailyReportView({
   }, [propLeads]);
 
   const leads = propLeads || internalLeads;
+  const salesReps = propReps || internalReps;
   const user = propUser || internalUser;
 
   // Handle Preset Changes
@@ -235,16 +239,35 @@ export default function DailyReportView({
     const map = {};
     dateFilteredLeads.forEach((l) => {
       const rep = l.assignedToName || "Unassigned";
-      map[rep] = (map[rep] || 0) + 1;
+      if (!map[rep]) {
+        const repObj = salesReps.find(
+          (u) =>
+            (l.assignedToId && String(u._id || u.id) === String(l.assignedToId)) ||
+            (u.name || "").trim().toLowerCase() === rep.trim().toLowerCase()
+        );
+        map[rep] = {
+          count: 0,
+          avatarUrl:
+            l.assignedToAvatar ||
+            repObj?.avatarUrl ||
+            repObj?.profileImage ||
+            null,
+        };
+      }
+      map[rep].count += 1;
+      if (!map[rep].avatarUrl && l.assignedToAvatar) {
+        map[rep].avatarUrl = l.assignedToAvatar;
+      }
     });
     return Object.entries(map)
-      .map(([name, count]) => ({
+      .map(([name, info]) => ({
         name,
-        count,
-        pct: Math.round((count / (totalLeadsToday || 1)) * 100),
+        count: info.count,
+        avatarUrl: info.avatarUrl,
+        pct: Math.round((info.count / (totalLeadsToday || 1)) * 100),
       }))
       .sort((a, b) => b.count - a.count);
-  }, [dateFilteredLeads, totalLeadsToday]);
+  }, [dateFilteredLeads, totalLeadsToday, salesReps]);
 
   // Table Filtered Results
   const filteredTableLeads = useMemo(() => {
@@ -683,8 +706,16 @@ export default function DailyReportView({
                   className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 transition text-xs"
                 >
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[10px]">
-                      {r.name.slice(0, 2).toUpperCase()}
+                    <div className="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[10px] overflow-hidden shrink-0">
+                      {r.avatarUrl ? (
+                        <img
+                          src={r.avatarUrl}
+                          alt={r.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        r.name.slice(0, 2).toUpperCase()
+                      )}
                     </div>
                     <span className="font-semibold text-slate-800">{r.name}</span>
                   </div>
