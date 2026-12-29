@@ -3101,9 +3101,6 @@ export default function LeadsDashboardPage() {
                           <th className="px-3 py-3.5 min-w-[130px] whitespace-nowrap">
                             Contact
                           </th>
-                          <th className="px-3 py-3.5 min-w-[110px] whitespace-nowrap">
-                            Source
-                          </th>
                           <th className="px-3 py-3.5 min-w-[150px] whitespace-nowrap">
                             Requirement
                           </th>
@@ -3308,32 +3305,6 @@ export default function LeadsDashboardPage() {
                                       </div>
                                     )}
                                   </div>
-                                </td>
-
-                                {/* Source */}
-                                <td className="px-3 py-3.5 whitespace-nowrap">
-                                  <span
-                                    className={`inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap ${
-                                      (
-                                        lead.source || "GOOGLE"
-                                      ).toUpperCase() === "REFERRAL"
-                                        ? "bg-purple-50 text-purple-700 border border-purple-200"
-                                        : (
-                                              lead.source || "GOOGLE"
-                                            ).toUpperCase() === "DATA_OPERATOR"
-                                          ? "bg-sky-50 text-sky-700 border border-sky-200"
-                                          : (
-                                                lead.source || "GOOGLE"
-                                              ).toUpperCase() === "WALK_IN"
-                                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                            : "bg-slate-100 text-slate-700 border border-slate-200"
-                                    }`}
-                                  >
-                                    {(lead.source || "GOOGLE").replace(
-                                      /_/g,
-                                      " ",
-                                    )}
-                                  </span>
                                 </td>
 
                                 {/* Requirement */}
@@ -3645,7 +3616,7 @@ export default function LeadsDashboardPage() {
                                   className={`border-b-2 border-slate-300 ${statusStyle.expandedBg}`}
                                 >
                                   <td
-                                    colSpan={10}
+                                    colSpan={9}
                                     className={`p-4 md:p-5 ${statusStyle.borderL}`}
                                   >
                                     <div className="space-y-4">
