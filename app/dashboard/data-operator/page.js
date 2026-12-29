@@ -4537,57 +4537,8 @@ export default function DataOperatorPage() {
                 </div>
               </div>
 
-              {/* Bottom Reference Section: Location Map + Nearby Businesses */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3 flex flex-col justify-between">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-emerald-600" />
-                      <h3 className="text-xs font-black text-slate-900">
-                        Location on Map (Reference Only)
-                      </h3>
-                    </div>
-
-                    <a
-                      href="https://maps.google.com"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-xs font-bold text-[#F95721] hover:underline flex items-center gap-1"
-                    >
-                      <span>View in Google Maps</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-
-                  <div className="relative w-full h-44 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 flex items-center justify-center">
-                    <div className="absolute inset-0 bg-[#eef3f7] opacity-80" />
-                    <div className="absolute top-1/2 left-0 right-0 h-4 bg-slate-300 -translate-y-1/2 transform -rotate-12" />
-                    <div className="absolute top-0 bottom-0 left-1/3 w-3 bg-slate-300" />
-                    <div className="absolute bottom-6 left-12 text-[10px] font-bold text-slate-500">
-                      Main Road
-                    </div>
-
-                    <div className="relative z-10 flex flex-col items-center">
-                      <div className="px-2.5 py-1 rounded-md bg-white border border-rose-200 shadow-md text-[10px] font-black text-slate-900 flex items-center gap-1 whitespace-nowrap mb-1">
-                        <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping" />
-                        <span>{formData.businessName}</span>
-                      </div>
-                      <MapPin className="w-6 h-6 text-rose-600 fill-rose-600 -mt-1" />
-                    </div>
-
-                    <div className="absolute bottom-3 left-3 flex flex-col bg-white border border-slate-200 rounded-lg overflow-hidden shadow-xs">
-                      <button className="px-2 py-1 hover:bg-slate-100 font-bold text-xs text-slate-700">
-                        +
-                      </button>
-                      <div className="w-full h-px bg-slate-200" />
-                      <button className="px-2 py-1 hover:bg-slate-100 font-bold text-xs text-slate-700">
-                        -
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3 flex flex-col justify-between">
+              {/* Bottom Reference Section: Nearby Businesses */}
+              <div className="bg-white border border-slate-200/90 rounded-sm p-5 shadow-2xs space-y-3 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
@@ -4642,7 +4593,6 @@ export default function DataOperatorPage() {
                       No other businesses recorded in this area / zone yet.
                     </div>
                   )}
-                </div>
               </div>
             </div>
 
