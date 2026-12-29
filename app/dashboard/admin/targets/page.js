@@ -99,8 +99,8 @@ export default function AdminTargetsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("ALL"); // ALL, SET, NOT_SET
 
-  // Active Target Period & Reference Date
-  const [periodType, setPeriodType] = useState("DAILY"); // DAILY, WEEKLY, MONTHLY
+  // Admin sets Weekly targets only; Daily targets are automatically derived (weekly / 7)
+  const periodType = "WEEKLY";
   const [selectedDate, setSelectedDate] = useState(getTodayDateString);
 
   // Modal State
@@ -110,9 +110,9 @@ export default function AdminTargetsPage() {
   const [targetForm, setTargetForm] = useState({
     applyToAll: true,
     userId: "ALL",
-    periodType: "DAILY",
-    targetAmount: 10000,
-    incentiveAmount: 1000,
+    periodType: "WEEKLY",
+    targetAmount: 60000,
+    incentiveAmount: 2000,
     notes: "",
   });
 
@@ -306,16 +306,9 @@ export default function AdminTargetsPage() {
     setTargetForm({
       applyToAll: false,
       userId: item.user._id,
-      periodType,
-      targetAmount:
-        item.targetRupees > 0
-          ? item.targetRupees
-          : periodType === "MONTHLY"
-            ? 250000
-            : periodType === "WEEKLY"
-              ? 60000
-              : 10000,
-      incentiveAmount: item.incentiveRupees > 0 ? item.incentiveRupees : 1000,
+      periodType: "WEEKLY",
+      targetAmount: item.targetRupees > 0 ? item.targetRupees : 60000,
+      incentiveAmount: item.incentiveRupees > 0 ? item.incentiveRupees : 2000,
       notes: item.notes || "",
     });
     setShowModal(true);
@@ -328,19 +321,9 @@ export default function AdminTargetsPage() {
     setTargetForm({
       applyToAll: true,
       userId: "ALL",
-      periodType,
-      targetAmount:
-        periodType === "MONTHLY"
-          ? 250000
-          : periodType === "WEEKLY"
-            ? 60000
-            : 10000,
-      incentiveAmount:
-        periodType === "MONTHLY"
-          ? 5000
-          : periodType === "WEEKLY"
-            ? 2000
-            : 1000,
+      periodType: "WEEKLY",
+      targetAmount: 60000,
+      incentiveAmount: 2000,
       notes: "",
     });
     setShowModal(true);
@@ -351,7 +334,7 @@ export default function AdminTargetsPage() {
     e.preventDefault();
     try {
       setSaving(true);
-      const modalPeriod = targetForm.periodType || periodType;
+      const modalPeriod = "WEEKLY";
       const { pStart, pEnd, displayLabel, periodLabel } = getPeriodBounds(
         modalPeriod,
         selectedDate,
@@ -369,7 +352,7 @@ export default function AdminTargetsPage() {
           notes: targetForm.notes,
         });
         showNotification(
-          `Applied ${periodLabel.toLowerCase()} target & incentive to all ${usersList.length} sales persons (${displayLabel})!`,
+          `Applied weekly target & auto daily target to all ${usersList.length} sales persons (${displayLabel})!`,
         );
       } else {
         if (!targetForm.userId) {
@@ -388,15 +371,11 @@ export default function AdminTargetsPage() {
         });
 
         showNotification(
-          `${periodLabel} target configured for ${selectedUser?.name || "Representative"} (${displayLabel})!`,
+          `${periodLabel} target & auto daily target saved for ${selectedUser?.name || "Representative"} (${displayLabel})!`,
         );
       }
 
-      if (modalPeriod !== periodType) {
-        setPeriodType(modalPeriod);
-      } else {
-        loadTargets();
-      }
+      loadTargets();
       setShowModal(false);
     } catch (err) {
       console.error("Failed to save target:", err);
@@ -471,36 +450,13 @@ export default function AdminTargetsPage() {
                   Sales Targets &amp; Incentives
                 </h1>
                 <p className="text-xs text-slate-500 font-medium">
-                  Set Daily, Weekly, or Monthly sales targets for all sales
-                  persons and reward target achievement with incentives.
+                  Set weekly sales targets. Daily targets are calculated automatically (weekly ÷ 7).
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5 flex-wrap">
-              {/* Period Type Switcher: Daily / Weekly / Monthly */}
-              <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-xs text-xs font-bold">
-                {[
-                  { id: "DAILY", label: "Daily" },
-                  { id: "WEEKLY", label: "Weekly" },
-                  { id: "MONTHLY", label: "Monthly" },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setPeriodType(tab.id)}
-                    className={`px-3 py-1.5 rounded-lg transition-all ${
-                      periodType === tab.id
-                        ? "bg-[#F95721] text-white shadow-xs"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Period Date Selector */}
+              {/* Week Date Selector */}
               <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
                 <button
                   type="button"
@@ -590,7 +546,8 @@ export default function AdminTargetsPage() {
                 </div>
               </div>
               <span className="text-[11px] text-slate-500 block">
-                {periodInfo.displayLabel}
+                {periodInfo.displayLabel} · Auto daily: ₹
+                {Math.round(summary.totalTarget / 7).toLocaleString("en-IN")}/day
               </span>
             </div>
 
@@ -737,7 +694,8 @@ export default function AdminTargetsPage() {
                   <thead>
                     <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
                       <th className="pb-3">Sales Representative</th>
-                      <th className="pb-3">{periodInfo.periodLabel} Target</th>
+                      <th className="pb-3">Weekly Target</th>
+                      <th className="pb-3">Daily Target (Auto)</th>
                       <th className="pb-3">Achieved</th>
                       <th className="pb-3">Progress</th>
                       <th className="pb-3">Incentive Amount</th>
@@ -778,7 +736,7 @@ export default function AdminTargetsPage() {
                             </div>
                           </td>
 
-                          {/* Target Quota */}
+                          {/* Weekly Target Quota */}
                           <td className="py-3.5">
                             {hasTarget ? (
                               <div>
@@ -788,7 +746,7 @@ export default function AdminTargetsPage() {
                                     maximumFractionDigits: 0,
                                   })}
                                   <span className="text-slate-400 font-normal text-xs ml-1">
-                                    {periodInfo.unitSuffix}
+                                    / week
                                   </span>
                                 </span>
                               </div>
@@ -796,6 +754,23 @@ export default function AdminTargetsPage() {
                               <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 inline-block">
                                 No Target Set
                               </span>
+                            )}
+                          </td>
+
+                          {/* Auto Daily Target (Weekly / 7) */}
+                          <td className="py-3.5">
+                            {hasTarget ? (
+                              <span className="inline-flex items-baseline gap-1 font-bold text-slate-700 text-xs px-2.5 py-1 rounded-lg bg-orange-50/70 border border-orange-200/70">
+                                ₹
+                                {Math.round(
+                                  item.targetRupees / 7,
+                                ).toLocaleString("en-IN")}
+                                <span className="text-[10px] font-normal text-slate-500">
+                                  / day
+                                </span>
+                              </span>
+                            ) : (
+                              <span className="text-slate-300 text-xs">-</span>
                             )}
                           </td>
 
@@ -992,38 +967,6 @@ export default function AdminTargetsPage() {
             </div>
 
             <form onSubmit={handleSaveTarget} className="space-y-4">
-              {/* Target Period Selector */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">
-                  Target Period
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: "DAILY", label: "Daily" },
-                    { id: "WEEKLY", label: "Weekly" },
-                    { id: "MONTHLY", label: "Monthly" },
-                  ].map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() =>
-                        setTargetForm((prev) => ({
-                          ...prev,
-                          periodType: opt.id,
-                        }))
-                      }
-                      className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
-                        targetForm.periodType === opt.id
-                          ? "bg-[#F95721] text-white border-[#F95721] shadow-xs"
-                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Apply to All Sales Persons Toggle / Representative Select */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 block">
@@ -1153,28 +1096,18 @@ export default function AdminTargetsPage() {
                   ))}
                 </div>
 
-                {targetForm.periodType === "WEEKLY" &&
-                  Number(targetForm.targetAmount) > 0 && (
-                    <div className="mt-2 px-3 py-2 rounded-xl bg-orange-50/70 border border-orange-200/80 text-[11px] font-semibold text-orange-900 flex items-center justify-between gap-2">
-                      <span>Auto-sets Daily &amp; Monthly:</span>
-                      <span className="font-black">
-                        ₹
-                        {Math.round(
-                          Number(targetForm.targetAmount) / 7,
-                        ).toLocaleString("en-IN")}
-                        /day · ₹
-                        {Math.round(
-                          (Number(targetForm.targetAmount) / 7) *
-                            new Date(
-                              Number(selectedDate.split("-")[0]),
-                              Number(selectedDate.split("-")[1]),
-                              0,
-                            ).getDate(),
-                        ).toLocaleString("en-IN")}
-                        /month
-                      </span>
-                    </div>
-                  )}
+                {Number(targetForm.targetAmount) > 0 && (
+                  <div className="mt-2 px-3 py-2 rounded-xl bg-orange-50/70 border border-orange-200/80 text-[11px] font-semibold text-orange-900 flex items-center justify-between gap-2">
+                    <span>Auto Daily Target (weekly ÷ 7):</span>
+                    <span className="font-black">
+                      ₹
+                      {Math.round(
+                        Number(targetForm.targetAmount) / 7,
+                      ).toLocaleString("en-IN")}
+                      /day
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Incentive Amount on Target Achievement */}

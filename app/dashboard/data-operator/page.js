@@ -1187,10 +1187,10 @@ export default function DataOperatorPage() {
           // ignore
         }
 
-        const [areasRes, usersRes, leadsRes] = await Promise.all([
+        const [areasRes, usersRes] = await Promise.all([
           api.get("/areas").catch(() => null),
           api.get("/users?role=sales").catch(() => null),
-          api.get("/leads?limit=50").catch(() => null),
+          fetchLeadsFromDb().catch(() => null),
         ]);
 
         if (areasRes?.data) {
@@ -1227,8 +1227,6 @@ export default function DataOperatorPage() {
             : usersRes.data.users || [];
           setSalesReps(uList);
         }
-
-        await fetchLeadsFromDb();
       } catch (err) {
         console.warn("Reference data sync notice:", err);
       }
