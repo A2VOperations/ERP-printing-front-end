@@ -1680,12 +1680,16 @@ export default function LeadsDashboardPage() {
         leadId: selectedLead._id,
         customerId: selectedLead.customerId?._id || undefined,
         title: followupForm.title,
-        scheduledAt: followupForm.scheduledAt,
+        scheduledAt: followupForm.scheduledAt
+          ? new Date(followupForm.scheduledAt).toISOString()
+          : followupForm.scheduledAt,
         description: followupForm.description,
       });
 
       await api.patch(`/leads/${selectedLead._id}`, {
-        nextFollowUp: followupForm.scheduledAt,
+        nextFollowUp: followupForm.scheduledAt
+          ? new Date(followupForm.scheduledAt).toISOString()
+          : followupForm.scheduledAt,
       });
 
       setShowFollowupModal(false);

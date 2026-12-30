@@ -24,7 +24,46 @@ import {
   Building2,
   Mail,
   Phone,
+  ArrowRight,
+  Calendar,
 } from "lucide-react";
+
+// Convert a Date to local YYYY-MM-DDTHH:mm string for <input type="datetime-local">
+const toLocalDateTimeInput = (dateObj = new Date()) => {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(
+    dateObj.getDate(),
+  )}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+};
+
+// Convert a <input type="datetime-local"> string into UTC ISO without shifting local time
+const toIsoFromLocalInput = (localStr) => {
+  if (!localStr) return localStr;
+  if (/[zZ]|[+-]\d{2}:\d{2}$/.test(localStr)) return localStr;
+  const d = new Date(localStr);
+  return isNaN(d.getTime()) ? localStr : d.toISOString();
+};
+
+const getFollowupEntity = (item) => {
+  const lead = item?.leadId && typeof item.leadId === "object" ? item.leadId : null;
+  const customer =
+    item?.customerId && typeof item.customerId === "object"
+      ? item.customerId
+      : null;
+  const businessName =
+    lead?.businessName ||
+    lead?.companyName ||
+    customer?.companyName ||
+    "";
+  const clientName =
+    lead?.contactName ||
+    customer?.displayName ||
+    "";
+  const phone = lead?.phone || customer?.phone || "";
+  const leadNumber = lead?.leadNumber || "";
+  const leadId = lead?._id || (typeof item?.leadId === "string" ? item.leadId : null);
+  return { businessName, clientName, phone, leadNumber, leadId, hasEntity: Boolean(lead || customer) };
+};
 
 const OUTCOME_OPTIONS = [
   { value: "INTERESTED", label: "Client Interested" },
@@ -77,13 +116,13 @@ export default function FollowupsPage() {
     nextFollowupDate: "",
   });
 
-  // Create Form State
+  // Create Form State (use local time so datetime-local never shifts by timezone)
   const [newFollowup, setNewFollowup] = useState(() => ({
-    title: "Customer Requirement Follow-up",
-    scheduledAt: new Date(Date.now() + 86400000).toISOString().slice(0, 16),
+    title: "Follow-up call",
+    scheduledAt: toLocalDateTimeInput(new Date(Date.now() + 86400000)),
     type: "CALL",
     priority: "HIGH",
-    notes: "Discuss quotation and give best commercial offer.",
+    notes: "",
     assignedToId: "",
   }));
 
@@ -279,7 +318,7 @@ export default function FollowupsPage() {
       ) {
         payload.nextFollowup = {
           title: completeForm.nextFollowupTitle,
-          scheduledAt: completeForm.nextFollowupDate,
+          scheduledAt: toIsoFromLocalInput(completeForm.nextFollowupDate),
         };
       }
       await api.post(`/followups/${completeTargetId}/complete`, payload);
@@ -293,7 +332,10 @@ export default function FollowupsPage() {
   const handleCreateFollowup = async (e) => {
     e.preventDefault();
     try {
-      const payload = { ...newFollowup };
+      const payload = {
+        ...newFollowup,
+        scheduledAt: toIsoFromLocalInput(newFollowup.scheduledAt),
+      };
       if (!payload.assignedToId) delete payload.assignedToId;
       await api.post("/followups", payload);
       setShowAddModal(false);
@@ -322,10 +364,10 @@ export default function FollowupsPage() {
                 </div>
                 <div>
                   <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
-                    Follow-ups Manager
+                    Follow-ups
                   </h1>
                   <p className="text-xs text-slate-500 font-medium">
-                    Schedule calls, client commitments and monitor employee activity
+                    Scheduled calls, meetings, and overdue items
                   </p>
                 </div>
               </div>
@@ -363,7 +405,7 @@ export default function FollowupsPage() {
                   </div>
                   <div>
                     <h3 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                      <span>Admin Team & Origin Filters</span>
+                      <span>Filters</span>
                       {activeFiltersCount > 0 && (
                         <span className="px-1.5 py-0.2 rounded-full bg-orange-100 text-orange-700 text-[10px] font-extrabold">
                           {activeFiltersCount} active
@@ -371,7 +413,7 @@ export default function FollowupsPage() {
                       )}
                     </h3>
                     <p className="text-[11px] text-slate-500">
-                      Filter follow-ups by the employee who created them or the salesperson handling them.
+                      Filter by creator, assigned rep, or keyword.
                     </p>
                   </div>
                 </div>
@@ -488,8 +530,8 @@ export default function FollowupsPage() {
                   </h3>
                   <span className="text-[11px] text-slate-400 font-medium">
                     {followups.length !== filteredFollowups.length
-                      ? `Filtered from ${followups.length} items`
-                      : "All tracked commitments"}
+                      ? `Filtered from ${followups.length}`
+                      : "Sorted by schedule"}
                   </span>
                 </div>
                 <div className="relative">
@@ -564,19 +606,23 @@ export default function FollowupsPage() {
                             {item.notes || item.description || "Follow-up discussion"}
                           </p>
 
-                          {/* Related Customer / Lead */}
-                          {(item.leadId || item.customerId) && (
-                            <div className="flex items-center gap-1.5 text-[10px] text-slate-600 font-medium truncate">
-                              <Building2 className="w-2.5 h-2.5 text-slate-400 shrink-0" />
-                              <span className="truncate">
-                                {item.leadId?.contactName ||
-                                  item.leadId?.businessName ||
-                                  item.customerId?.displayName ||
-                                  item.customerId?.companyName ||
-                                  "Linked Contact"}
-                              </span>
-                            </div>
-                          )}
+                          {/* Related Business & Client Name */}
+                          {(() => {
+                            const ent = getFollowupEntity(item);
+                            if (!ent.hasEntity) return null;
+                            const label =
+                              ent.businessName &&
+                              ent.clientName &&
+                              ent.businessName.toLowerCase() !== ent.clientName.toLowerCase()
+                                ? `${ent.businessName} · ${ent.clientName}`
+                                : ent.businessName || ent.clientName || ent.leadNumber || "Linked lead";
+                            return (
+                              <div className="flex items-center gap-1.5 text-[10px] text-slate-700 font-semibold truncate">
+                                <Building2 className="w-2.5 h-2.5 text-[#F95721] shrink-0" />
+                                <span className="truncate">{label}</span>
+                              </div>
+                            );
+                          })()}
 
                           {/* Origin & Assignee Badges */}
                           <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10px]">
@@ -631,18 +677,67 @@ export default function FollowupsPage() {
 
             {/* Right Column: Follow-up Details Card (7 Cols) */}
             <div className="lg:col-span-7 space-y-6">
-              {selectedFollowup ? (
+              {selectedFollowup ? (() => {
+                const ent = getFollowupEntity(selectedFollowup);
+                const schedDate = selectedFollowup.scheduledAt
+                  ? new Date(selectedFollowup.scheduledAt)
+                  : null;
+                const statusBadgeStyle =
+                  selectedFollowup.status === "COMPLETED"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : selectedFollowup.status === "OVERDUE"
+                      ? "bg-rose-50 text-rose-700 border-rose-200"
+                      : "bg-amber-50 text-amber-800 border-amber-200";
+                const priorityBadgeStyle =
+                  selectedFollowup.priority === "HIGH" || selectedFollowup.priority === "URGENT"
+                    ? "bg-rose-50 text-rose-700 border-rose-200"
+                    : "bg-slate-100 text-slate-700 border-slate-200";
+
+                return (
                 <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-5">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <div>
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-600">
-                        Follow-up Details
-                      </span>
-                      <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusBadgeStyle}`}>
+                          {selectedFollowup.status || "SCHEDULED"}
+                        </span>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${priorityBadgeStyle}`}>
+                          {selectedFollowup.priority || "HIGH"}
+                        </span>
+                        {selectedFollowup.type && (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                            {selectedFollowup.type}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-lg font-bold text-slate-900">
                         {selectedFollowup.title}
                       </h3>
+                      {(ent.businessName || ent.clientName) && (
+                        <p className="text-xs font-medium text-slate-500 flex items-center gap-1.5 flex-wrap">
+                          <Building2 className="w-3.5 h-3.5 text-[#F95721] shrink-0" />
+                          <span className="font-bold text-slate-800">
+                            {ent.businessName || ent.clientName}
+                          </span>
+                          {ent.businessName &&
+                            ent.clientName &&
+                            ent.businessName.toLowerCase() !== ent.clientName.toLowerCase() && (
+                              <span>· {ent.clientName}</span>
+                            )}
+                        </p>
+                      )}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                      {ent.leadId && (
+                        <button
+                          type="button"
+                          onClick={() => router.push(`/dashboard/leads/${ent.leadId}`)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition cursor-pointer"
+                        >
+                          <span>Open Lead</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                       {selectedFollowup.status !== "COMPLETED" && (
                         <button
                           onClick={() => handleOpenComplete(selectedFollowup._id)}
@@ -656,48 +751,128 @@ export default function FollowupsPage() {
                   </div>
 
                   <div className="space-y-4 text-xs">
-                    {/* Instructions & Notes */}
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                    {/* Schedule & Contact Summary */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-orange-50 border border-orange-200 text-[#F95721] flex items-center justify-center shrink-0">
+                          <Calendar className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                            Scheduled For
+                          </span>
+                          <span className="font-bold text-slate-900 text-sm">
+                            {schedDate && !isNaN(schedDate.getTime())
+                              ? schedDate.toLocaleDateString("en-IN", {
+                                  weekday: "short",
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                })
+                              : "—"}
+                          </span>
+                          <span className="block text-[11px] font-semibold text-[#F95721]">
+                            {schedDate && !isNaN(schedDate.getTime())
+                              ? schedDate.toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                  hour12: true,
+                                })
+                              : ""}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center shrink-0">
+                          <Phone className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                            Phone
+                          </span>
+                          {ent.phone ? (
+                            <a
+                              href={`tel:${ent.phone}`}
+                              className="font-bold text-slate-900 hover:text-indigo-600 text-sm font-mono block truncate"
+                            >
+                              {ent.phone}
+                            </a>
+                          ) : (
+                            <span className="text-slate-400">Not set</span>
+                          )}
+                          {ent.leadNumber && (
+                            <span className="text-[10px] font-mono text-slate-500 block">
+                              {ent.leadNumber}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Linked Lead / Customer */}
+                    {ent.hasEntity && (
+                      <div className="p-4 rounded-xl bg-white border border-slate-200/90 space-y-2.5">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                          Lead Details
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                          <div>
+                            <span className="text-[10px] text-slate-400 block">Business Name</span>
+                            <span className="font-bold text-slate-900 text-sm">
+                              {ent.businessName || "—"}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-slate-400 block">Client Name</span>
+                            <span className="font-bold text-slate-900 text-sm">
+                              {ent.clientName || "—"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Notes */}
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                        Instructions & Notes
+                        Notes
                       </span>
-                      <p className="text-slate-800 leading-relaxed">
-                        {selectedFollowup.notes || selectedFollowup.description || "No specific notes recorded."}
+                      <p className={selectedFollowup.notes || selectedFollowup.description ? "text-slate-800 leading-relaxed" : "text-slate-400 italic"}>
+                        {selectedFollowup.notes || selectedFollowup.description || "No notes."}
                       </p>
                     </div>
 
-                    {/* Attribution & Stakeholders Card */}
-                    <div className="p-3.5 rounded-xl bg-gradient-to-br from-slate-50 to-orange-50/30 border border-slate-200/80 space-y-2">
-                      <span className="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider block">
-                        Ownership & Origin
+                    {/* Assigned & Created By */}
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                        Assigned & Created By
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        {/* Creator */}
-                        <div className="flex items-start gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
-                            <User className="w-3.5 h-3.5" />
+                        <div className="flex items-start gap-2.5">
+                          <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 font-bold text-[11px] shrink-0">
+                            {(selectedFollowup.createdById?.name || "S").slice(0, 1).toUpperCase()}
                           </div>
                           <div>
-                            <span className="text-[10px] text-slate-400 block font-medium">Added By (Employee)</span>
+                            <span className="text-[10px] text-slate-400 block">Created By</span>
                             <span className="font-bold text-slate-900">
-                              {selectedFollowup.createdById?.name || "Direct System"}
+                              {selectedFollowup.createdById?.name || "System"}
                             </span>
                             {selectedFollowup.createdById?.role && (
-                              <span className="text-[10px] text-slate-500 block">
-                                Role: {selectedFollowup.createdById.role}
+                              <span className="text-[10px] text-slate-500 block capitalize">
+                                {selectedFollowup.createdById.role}
                               </span>
                             )}
                           </div>
                         </div>
 
-                        {/* Assigned Salesperson */}
-                        <div className="flex items-start gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 shrink-0">
-                            <UserCheck className="w-3.5 h-3.5" />
+                        <div className="flex items-start gap-2.5">
+                          <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[11px] shrink-0">
+                            {(selectedFollowup.assignedToId?.name || "U").slice(0, 1).toUpperCase()}
                           </div>
-                          <div>
-                            <span className="text-[10px] text-slate-400 block font-medium">Assigned Salesperson</span>
-                            <span className="font-bold text-indigo-950">
+                          <div className="min-w-0">
+                            <span className="text-[10px] text-slate-400 block">Assigned To</span>
+                            <span className="font-bold text-slate-900">
                               {selectedFollowup.assignedToId?.name || "Unassigned"}
                             </span>
                             {selectedFollowup.assignedToId?.email && (
@@ -710,52 +885,14 @@ export default function FollowupsPage() {
                       </div>
                     </div>
 
-                    {/* Linked Lead / Customer */}
-                    {(selectedFollowup.leadId || selectedFollowup.customerId) && (
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Linked Lead / Customer
-                        </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
-                          {selectedFollowup.leadId && (
-                            <div>
-                              <span className="text-[10px] text-slate-400 block">Lead Name</span>
-                              <span className="font-bold text-slate-800">
-                                {selectedFollowup.leadId.contactName || selectedFollowup.leadId.businessName || selectedFollowup.leadId.leadNumber}
-                              </span>
-                              {selectedFollowup.leadId.phone && (
-                                <span className="text-[11px] text-slate-500 block">
-                                  {selectedFollowup.leadId.phone}
-                                </span>
-                              )}
-                            </div>
-                          )}
-
-                          {selectedFollowup.customerId && (
-                            <div>
-                              <span className="text-[10px] text-slate-400 block">Customer</span>
-                              <span className="font-bold text-slate-800">
-                                {selectedFollowup.customerId.displayName || selectedFollowup.customerId.companyName}
-                              </span>
-                              {selectedFollowup.customerId.phone && (
-                                <span className="text-[11px] text-slate-500 block">
-                                  {selectedFollowup.customerId.phone}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
                     {/* Outcome Notes if completed */}
                     {selectedFollowup.outcome && (
-                      <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                      <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1">
                         <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
-                          Completed Outcome
+                          Outcome
                         </span>
                         <p className="font-bold text-emerald-950">
-                          {selectedFollowup.outcome}
+                          {selectedFollowup.outcome.replace(/_/g, " ")}
                         </p>
                         {selectedFollowup.outcomeNotes && (
                           <p className="text-emerald-800 text-[11px]">
@@ -764,28 +901,13 @@ export default function FollowupsPage() {
                         )}
                       </div>
                     )}
-
-                    {/* Schedule Time and Priority */}
-                    <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100 text-xs">
-                      <div>
-                        <span className="text-slate-400 block">Scheduled Time</span>
-                        <span className="font-semibold text-slate-800">
-                          {new Date(selectedFollowup.scheduledAt).toLocaleString()}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-400 block">Priority</span>
-                        <span className="font-bold text-rose-600">
-                          {selectedFollowup.priority || "HIGH"}
-                        </span>
-                      </div>
-                    </div>
                   </div>
                 </div>
-              ) : (
+                );
+              })() : (
                 <div className="bg-white rounded-2xl p-12 text-center border border-slate-200 shadow-xs text-slate-400 text-xs space-y-2">
                   <Clock className="w-8 h-8 text-slate-300 mx-auto" />
-                  <p className="font-medium text-slate-500">Select a follow-up to view details and mark completion.</p>
+                  <p className="font-medium text-slate-500">Select a follow-up to view details.</p>
                 </div>
               )}
             </div>

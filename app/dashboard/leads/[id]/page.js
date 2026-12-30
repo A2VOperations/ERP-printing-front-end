@@ -912,7 +912,9 @@ export default function LeadDetailPage() {
       ) {
         payload.nextFollowup = {
           title: completeForm.nextFollowupTitle,
-          scheduledAt: completeForm.nextFollowupDate,
+          scheduledAt: completeForm.nextFollowupDate
+            ? new Date(completeForm.nextFollowupDate).toISOString()
+            : completeForm.nextFollowupDate,
           description:
             completeForm.outcomeNotes ||
             "Follow-up scheduled after call completion.",
@@ -1511,12 +1513,16 @@ export default function LeadDetailPage() {
         leadId,
         customerId: lead.customerId?._id || undefined,
         title: followupForm.title,
-        scheduledAt: followupForm.scheduledAt,
+        scheduledAt: followupForm.scheduledAt
+          ? new Date(followupForm.scheduledAt).toISOString()
+          : followupForm.scheduledAt,
         description: followupForm.description,
       });
 
       await api.patch(`/leads/${leadId}`, {
-        nextFollowUp: followupForm.scheduledAt,
+        nextFollowUp: followupForm.scheduledAt
+          ? new Date(followupForm.scheduledAt).toISOString()
+          : followupForm.scheduledAt,
       });
 
       setShowFollowupModal(false);
