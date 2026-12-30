@@ -418,15 +418,16 @@ export default function LeadsDashboardPage() {
         const arr = Array.isArray(raw) ? raw : raw?.leads || raw?.data || [];
         setLeads(arr);
 
-        if (raw?.pagination) {
-          const total = Number(raw.pagination.totalRecords) || arr.length;
+        const pagination = res?.meta || res?.pagination || raw?.pagination;
+        if (pagination) {
+          const total = Number(pagination.totalRecords ?? pagination.total) || arr.length;
           const pages = Math.max(
             1,
-            Number(raw.pagination.totalPages) || Math.ceil(total / limitToLoad),
+            Number(pagination.totalPages) || Math.ceil(total / limitToLoad),
           );
           setTotalRecords(total);
           setTotalPages(pages);
-          setCurrentPage(Number(raw.pagination.page) || pageToLoad);
+          setCurrentPage(Number(pagination.page) || pageToLoad);
         } else {
           setTotalRecords(arr.length);
           setTotalPages(1);
@@ -512,12 +513,14 @@ export default function LeadsDashboardPage() {
           api.get("/areas").catch(() => null),
         ]);
 
-      if (
-        isSales &&
-        inboxRes.status === "fulfilled" &&
-        inboxRes.value?.data?.pagination
-      ) {
-        setPendingInboxCount(inboxRes.value.data.pagination.totalRecords || 0);
+      const inboxPagination =
+        inboxRes.status === "fulfilled"
+          ? inboxRes.value?.meta ||
+            inboxRes.value?.pagination ||
+            inboxRes.value?.data?.pagination
+          : null;
+      if (isSales && inboxPagination) {
+        setPendingInboxCount(Number(inboxPagination.totalRecords) || 0);
       } else {
         setPendingInboxCount(0);
       }
