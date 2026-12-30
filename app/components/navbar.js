@@ -982,6 +982,7 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
               f.customerId?.companyName ||
               "Follow-up",
             phone: leadObj?.phone || f.customerId?.phone || "",
+            assignedToName: f.assignedToId?.name || "",
             date: d,
             type: isOverdue ? "OVERDUE" : "DUE_TODAY",
             href: leadId ? `/dashboard/leads/${leadId}` : "/dashboard/followups",
@@ -1014,6 +1015,7 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
             businessName:
               l.businessName || l.companyName || l.contactName || "Lead",
             phone: l.phone || "",
+            assignedToName: l.assignedToId?.name || "",
             date: d,
             type: isOverdue ? "OVERDUE" : "DUE_TODAY",
             href: `/dashboard/leads/${l._id}`,
@@ -1444,8 +1446,16 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
                                   {item.title}
                                   {item.phone ? ` · ${item.phone}` : ""}
                                 </div>
-                                <div className="text-[10px] font-semibold text-slate-400 mt-0.5">
-                                  {dateStr} · {timeStr}
+                                <div className="flex items-center justify-between gap-2 mt-0.5">
+                                  <span className="text-[10px] font-semibold text-slate-400">
+                                    {dateStr} · {timeStr}
+                                  </span>
+                                  {!isSalesPerson && item.assignedToName && (
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[10px] font-bold truncate max-w-[120px]">
+                                      <User className="w-2.5 h-2.5 shrink-0" />
+                                      <span className="truncate">{item.assignedToName}</span>
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                             </button>
