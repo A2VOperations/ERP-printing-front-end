@@ -46,6 +46,9 @@ import {
   CheckCircle2,
   Volume2,
   VolumeX,
+  Bell,
+  Clock,
+  AlertTriangle,
 } from "lucide-react";
 
 export default function Navbar({ showNotificationCenter = true } = {}) {
@@ -165,6 +168,10 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showMessages, setShowMessages] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
+
+  // Due & Overdue Follow-up Notifications State
+  const [followupAlerts, setFollowupAlerts] = useState([]);
+  const [loadingFollowupAlerts, setLoadingFollowupAlerts] = useState(false);
 
   // Incoming Assigned Leads State & Notification Bar
   const [assignedInboxCount, setAssignedInboxCount] = useState(0);
@@ -904,6 +911,153 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
+  // Fetch Due Today & Overdue Follow-up Notifications (for sales, manager, admin)
+  const loadFollowupAlerts = useCallback(async () => {
+    if (isDataOperator) {
+      setFollowupAlerts([]);
+      return;
+    }
+    try {
+      setLoadingFollowupAlerts(true);
+      const [flwRes, leadsRes] = await Promise.allSettled([
+        api.get("/followups?limit=100"),
+        api.get("/leads?limit=100&sortBy=updatedAt&sortOrder=desc"),
+      ]);
+
+      const now = new Date();
+      const startOfToday = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        0,
+        0,
+        0,
+        0,
+      );
+      const endOfToday = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        23,
+        59,
+        59,
+        999,
+      );
+
+      const alerts = [];
+      const seenLeadIds = new Set();
+
+      // 1. Follow-up collection records
+      if (flwRes.status === "fulfilled" && flwRes.value?.data) {
+        const raw = flwRes.value.data;
+        const list = Array.isArray(raw)
+          ? raw
+          : raw.followUps || raw.followups || raw.records || [];
+
+        list.forEach((f) => {
+          const status = String(f.status || "").toUpperCase();
+          if (status === "COMPLETED" || status === "CANCELLED") return;
+
+          const dateVal = f.scheduledAt || f.dueAt;
+          if (!dateVal) return;
+          const d = new Date(dateVal);
+          if (isNaN(d.getTime())) return;
+
+          const isOverdue = status === "OVERDUE" || d < startOfToday;
+          const isDueToday = !isOverdue && d >= startOfToday && d <= endOfToday;
+          if (!isOverdue && !isDueToday) return;
+
+          const leadObj = f.leadId && typeof f.leadId === "object" ? f.leadId : null;
+          const leadId = leadObj?._id || (typeof f.leadId === "string" ? f.leadId : null);
+          if (leadId) seenLeadIds.add(String(leadId));
+
+          alerts.push({
+            id: `flw_${f._id}`,
+            leadId,
+            title: f.title || "Follow-up Call",
+            businessName:
+              leadObj?.businessName ||
+              leadObj?.contactName ||
+              f.customerId?.displayName ||
+              f.customerId?.companyName ||
+              "Follow-up",
+            phone: leadObj?.phone || f.customerId?.phone || "",
+            date: d,
+            type: isOverdue ? "OVERDUE" : "DUE_TODAY",
+            href: leadId ? `/dashboard/leads/${leadId}` : "/dashboard/followups",
+          });
+        });
+      }
+
+      // 2. Leads with nextFollowUp set directly on the lead document
+      if (leadsRes.status === "fulfilled" && leadsRes.value?.data) {
+        const raw = leadsRes.value.data;
+        const list = Array.isArray(raw) ? raw : raw.leads || raw.data || [];
+
+        list.forEach((l) => {
+          if (!l?.nextFollowUp) return;
+          const status = String(l.status || "").toUpperCase();
+          if (status === "WON" || status === "LOST" || status === "NOT_INTERESTED") return;
+          if (seenLeadIds.has(String(l._id))) return;
+
+          const d = new Date(l.nextFollowUp);
+          if (isNaN(d.getTime())) return;
+
+          const isOverdue = d < startOfToday;
+          const isDueToday = !isOverdue && d >= startOfToday && d <= endOfToday;
+          if (!isOverdue && !isDueToday) return;
+
+          alerts.push({
+            id: `lead_${l._id}`,
+            leadId: l._id,
+            title: "Follow-up Scheduled",
+            businessName:
+              l.businessName || l.companyName || l.contactName || "Lead",
+            phone: l.phone || "",
+            date: d,
+            type: isOverdue ? "OVERDUE" : "DUE_TODAY",
+            href: `/dashboard/leads/${l._id}`,
+          });
+        });
+      }
+
+      // Sort: OVERDUE first (oldest first), then DUE_TODAY (soonest first)
+      alerts.sort((a, b) => {
+        if (a.type !== b.type) {
+          return a.type === "OVERDUE" ? -1 : 1;
+        }
+        return a.date.getTime() - b.date.getTime();
+      });
+
+      setFollowupAlerts(alerts);
+    } catch (err) {
+      console.error("Failed to load follow-up notifications:", err);
+    } finally {
+      setLoadingFollowupAlerts(false);
+    }
+  }, [isDataOperator]);
+
+  useEffect(() => {
+    if (isDataOperator) return;
+    let active = true;
+    const run = () => {
+      if (active) loadFollowupAlerts();
+    };
+    const initTimer = setTimeout(run, 150);
+    const interval = setInterval(run, 60000);
+    window.addEventListener("focus", run);
+    return () => {
+      active = false;
+      clearTimeout(initTimer);
+      clearInterval(interval);
+      window.removeEventListener("focus", run);
+    };
+  }, [isDataOperator, loadFollowupAlerts]);
+
+  const overdueCount = followupAlerts.filter((a) => a.type === "OVERDUE").length;
+  const dueTodayCount = followupAlerts.filter((a) => a.type === "DUE_TODAY").length;
+  const totalFollowupAlerts = followupAlerts.length;
+
   // Listen for real-time avatar changes across the application
   useEffect(() => {
     const handleAvatarSync = (e) => {
@@ -1162,6 +1316,161 @@ export default function Navbar({ showNotificationCenter = true } = {}) {
             >
               <Calendar className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
             </button>
+
+            {/* Follow-up Due & Overdue Notification Bell (hidden for Data Operator) */}
+            {!isDataOperator && (
+              <div className="relative" ref={notificationsRef}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !showNotifications;
+                    setShowNotifications(next);
+                    setShowUserDropdown(false);
+                    setShowMessages(false);
+                    if (next) loadFollowupAlerts();
+                  }}
+                  className="relative p-1.5 sm:p-2 rounded-xl hover:bg-slate-100 text-slate-600 hover:text-[#F95721] transition-colors cursor-pointer"
+                  title="Follow-up Notifications"
+                  aria-label="Follow-up Notifications"
+                  aria-expanded={showNotifications}
+                >
+                  <Bell className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
+                  {totalFollowupAlerts > 0 && (
+                    <span
+                      className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black text-white flex items-center justify-center shadow-sm ${
+                        overdueCount > 0 ? "bg-rose-600" : "bg-[#F95721]"
+                      }`}
+                    >
+                      {totalFollowupAlerts > 99 ? "99+" : totalFollowupAlerts}
+                    </span>
+                  )}
+                </button>
+
+                {showNotifications && (
+                  <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden z-50">
+                    <div className="px-4 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                          Follow-up Alerts
+                        </h3>
+                        <div className="flex items-center gap-1.5 mt-1">
+                          {overdueCount > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
+                              {overdueCount} Overdue
+                            </span>
+                          )}
+                          {dueTodayCount > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                              {dueTodayCount} Due Today
+                            </span>
+                          )}
+                          {totalFollowupAlerts === 0 && (
+                            <span className="text-[10px] text-slate-500 font-medium">
+                              All caught up
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowNotifications(false)}
+                        className="p-1 rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 cursor-pointer"
+                        aria-label="Close notifications"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                      {loadingFollowupAlerts && followupAlerts.length === 0 ? (
+                        <div className="py-8 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
+                          <Loader2 className="w-4 h-4 animate-spin text-[#F95721]" />
+                          <span>Checking follow-ups...</span>
+                        </div>
+                      ) : followupAlerts.length === 0 ? (
+                        <div className="py-8 px-4 text-center text-xs text-slate-400">
+                          No follow-ups due today or overdue.
+                        </div>
+                      ) : (
+                        followupAlerts.map((item) => {
+                          const isOverdue = item.type === "OVERDUE";
+                          const dateStr = item.date.toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "short",
+                          });
+                          const timeStr = item.date.toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          });
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                setShowNotifications(false);
+                                router.push(item.href);
+                              }}
+                              className="w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors flex items-start gap-3 cursor-pointer"
+                            >
+                              <div
+                                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                                  isOverdue
+                                    ? "bg-rose-50 text-rose-600"
+                                    : "bg-amber-50 text-amber-600"
+                                }`}
+                              >
+                                {isOverdue ? (
+                                  <AlertTriangle className="w-4 h-4" />
+                                ) : (
+                                  <Clock className="w-4 h-4" />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-bold text-slate-900 truncate">
+                                    {item.businessName}
+                                  </span>
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[9px] font-black uppercase shrink-0 ${
+                                      isOverdue
+                                        ? "bg-rose-100 text-rose-700"
+                                        : "bg-amber-100 text-amber-800"
+                                    }`}
+                                  >
+                                    {isOverdue ? "Overdue" : "Due Today"}
+                                  </span>
+                                </div>
+                                <div className="text-[11px] text-slate-600 truncate mt-0.5">
+                                  {item.title}
+                                  {item.phone ? ` · ${item.phone}` : ""}
+                                </div>
+                                <div className="text-[10px] font-semibold text-slate-400 mt-0.5">
+                                  {dateStr} · {timeStr}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowNotifications(false);
+                          router.push("/dashboard/followups");
+                        }}
+                        className="w-full py-1.5 text-xs font-bold text-[#F95721] hover:text-[#e84915] flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <span>View All Follow-ups</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="h-5 sm:h-6 w-px bg-slate-200 mx-0.5 sm:mx-1" />
