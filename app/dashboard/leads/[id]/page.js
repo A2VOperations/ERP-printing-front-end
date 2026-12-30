@@ -512,6 +512,13 @@ export default function LeadDetailPage() {
     userRole.includes("EXECUTIVE");
   const canVerifyPayment = isCEOOrAdmin || isManager || !isSalesOnly;
   const canAssignOrReassign = isCEOOrAdmin || isManager;
+  const isLeadOwner = Boolean(
+    lead &&
+      currentUser &&
+      String(lead.assignedToId?._id || lead.assignedToId || "") ===
+        String(currentUser._id || currentUser.id || ""),
+  );
+  const canTransferLead = canAssignOrReassign || isLeadOwner;
 
   const [showReassignModal, setShowReassignModal] = useState(false);
   const [reassignTargetId, setReassignTargetId] = useState("");
@@ -519,14 +526,25 @@ export default function LeadDetailPage() {
 
   const handleReassignLead = async (e) => {
     e.preventDefault();
-    if (!lead || !canAssignOrReassign) return;
+    if (!lead || !canTransferLead) return;
+    if (!reassignTargetId) {
+      alert("Please select a salesperson");
+      return;
+    }
     try {
       setActionLoading(true);
-      await api.patch(`/leads/${lead._id}/assign`, {
-        assignedToId: reassignTargetId || null,
-        targetUserId: reassignTargetId || null,
-        notes: reassignNotes,
-      });
+      if (canAssignOrReassign) {
+        await api.patch(`/leads/${lead._id}/assign`, {
+          assignedToId: reassignTargetId,
+          targetUserId: reassignTargetId,
+          notes: reassignNotes,
+        });
+      } else {
+        await api.post(`/leads/${lead._id}/forward`, {
+          assignedToId: reassignTargetId,
+          forwardNotes: reassignNotes || "",
+        });
+      }
       if (typeof window !== "undefined") {
         window.dispatchEvent(
           new CustomEvent("lead-assigned", {
@@ -538,9 +556,18 @@ export default function LeadDetailPage() {
       setShowReassignModal(false);
       setReassignTargetId("");
       setReassignNotes("");
-      await loadLeadDetails();
+      if (canAssignOrReassign) {
+        await loadLeadDetails();
+      } else {
+        router.push("/dashboard/leads");
+      }
     } catch (err) {
-      alert(err.message || "Failed to reassign lead");
+      alert(
+        err.message ||
+          (canAssignOrReassign
+            ? "Failed to reassign lead"
+            : "Failed to transfer lead"),
+      );
     } finally {
       setActionLoading(false);
     }
@@ -2056,18 +2083,26 @@ export default function LeadDetailPage() {
                         <span className="font-bold text-slate-900 text-sm">
                           {lead.assignedToId?.name || "Unassigned"}
                         </span>
-                        {canAssignOrReassign && (
+                        {canTransferLead && (
                           <button
                             onClick={() => {
                               setReassignTargetId(
-                                lead.assignedToId?._id || lead.assignedToId || "",
+                                canAssignOrReassign
+                                  ? lead.assignedToId?._id ||
+                                      lead.assignedToId ||
+                                      ""
+                                  : "",
                               );
                               setShowReassignModal(true);
                             }}
                             className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold text-[#F95721] hover:bg-orange-50 border border-orange-200 transition-colors cursor-pointer"
-                            title="Change Assignment (Manager/Admin Only)"
+                            title={
+                              canAssignOrReassign
+                                ? "Change Assignment"
+                                : "Transfer lead to another salesperson"
+                            }
                           >
-                            Change
+                            {canAssignOrReassign ? "Change" : "Transfer"}
                           </button>
                         )}
                       </div>
@@ -6002,14 +6037,14 @@ export default function LeadDetailPage() {
         </div>
       )}
 
-      {/* REASSIGN LEAD MODAL (Manager / Admin Only) */}
-      {showReassignModal && lead && canAssignOrReassign && (
+      {/* REASSIGN / TRANSFER LEAD MODAL */}
+      {showReassignModal && lead && canTransferLead && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl animate-scale-up">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <UserCheck className="w-4 h-4 text-[#F95721]" />
-                Reassign Lead
+                {canAssignOrReassign ? "Reassign Lead" : "Transfer Lead"}
               </h3>
               <button
                 onClick={() => setShowReassignModal(false)}
@@ -6036,9 +6071,19 @@ export default function LeadDetailPage() {
                 </span>
               </div>
 
+              {!canAssignOrReassign && (
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                  This lead will move to the selected salesperson&apos;s{" "}
+                  <strong>Lead Inbox</strong> as a <strong>NEW</strong> lead and
+                  will no longer appear in your list.
+                </div>
+              )}
+
               <div>
                 <label className="text-slate-700 font-semibold block mb-1">
-                  Assign To Executive *
+                  {canAssignOrReassign
+                    ? "Assign To Executive *"
+                    : "Transfer To Salesperson *"}
                 </label>
                 <select
                   required
@@ -6047,17 +6092,27 @@ export default function LeadDetailPage() {
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-medium"
                 >
                   <option value="">Select Sales Person</option>
-                  {salesPersonsList.map((u) => (
-                    <option key={u._id} value={u._id}>
-                      {u.name} ({u.roleSlug || u.role})
-                    </option>
-                  ))}
+                  {salesPersonsList
+                    .filter((u) => {
+                      if (canAssignOrReassign) return true;
+                      return (
+                        String(u._id) !==
+                        String(lead.assignedToId?._id || lead.assignedToId || "")
+                      );
+                    })
+                    .map((u) => (
+                      <option key={u._id} value={u._id}>
+                        {u.name} ({u.roleSlug || u.role})
+                      </option>
+                    ))}
                 </select>
               </div>
 
               <div>
                 <label className="text-slate-700 font-semibold block mb-1">
-                  Reassignment Note (Optional)
+                  {canAssignOrReassign
+                    ? "Reassignment Note (Optional)"
+                    : "Transfer Note (Optional)"}
                 </label>
                 <textarea
                   rows={2}
@@ -6081,7 +6136,13 @@ export default function LeadDetailPage() {
                   disabled={actionLoading}
                   className="px-5 py-2 rounded-xl bg-[#F95721] hover:bg-[#e84915] text-white font-semibold shadow-md shadow-orange-500/20 disabled:opacity-50 cursor-pointer"
                 >
-                  {actionLoading ? "Reassigning..." : "Confirm Reassignment"}
+                  {actionLoading
+                    ? canAssignOrReassign
+                      ? "Reassigning..."
+                      : "Transferring..."
+                    : canAssignOrReassign
+                      ? "Confirm Reassignment"
+                      : "Confirm Transfer"}
                 </button>
               </div>
             </form>

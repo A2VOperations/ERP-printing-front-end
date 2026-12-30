@@ -1622,22 +1622,49 @@ export default function LeadsDashboardPage() {
     }
   };
 
-  // Reassign Lead
+  // Reassign (Admin/Manager) or Transfer (Salesperson -> sends to recipient's Lead Inbox as NEW)
   const handleReassignLead = async (e) => {
     e.preventDefault();
-    if (!selectedLead || !isManagerOrAdmin) return;
+    if (!selectedLead) return;
+    if (!reassignTargetId) {
+      alert("Please select a salesperson");
+      return;
+    }
     try {
-      await api.patch(`/leads/${selectedLead._id}/assign`, {
-        targetUserId: reassignTargetId || null,
-        notes: reassignNotes,
-      });
+      if (isManagerOrAdmin) {
+        await api.patch(`/leads/${selectedLead._id}/assign`, {
+          targetUserId: reassignTargetId,
+          notes: reassignNotes,
+        });
+        showToast("Lead reassigned successfully.");
+      } else {
+        const targetUser = users.find((u) => u._id === reassignTargetId);
+        await api.post(`/leads/${selectedLead._id}/forward`, {
+          assignedToId: reassignTargetId,
+          forwardNotes: reassignNotes || "",
+        });
+        // Immediately remove transferred lead from current salesperson's list
+        setLeads((prev) => prev.filter((l) => l._id !== selectedLead._id));
+        setTotalRecords((prev) => Math.max(0, prev - 1));
+        showToast(
+          `Lead transferred to ${targetUser?.name || "salesperson"}'s inbox as a new lead.`,
+        );
+      }
 
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("refresh-inbox-count"));
+      }
       setShowReassignModal(false);
       setReassignTargetId("");
       setReassignNotes("");
       loadDashboardData();
     } catch (err) {
-      alert(err.message || "Failed to reassign lead");
+      alert(
+        err.message ||
+          (isManagerOrAdmin
+            ? "Failed to reassign lead"
+            : "Failed to transfer lead"),
+      );
     }
   };
 
@@ -2967,24 +2994,26 @@ export default function LeadsDashboardPage() {
                                         <Clock className="w-3.5 h-3.5 text-slate-400" />
                                         Schedule Follow-up
                                       </button>
-                                      {isManagerOrAdmin && (
-                                        <button
-                                          onClick={() => {
-                                            setSelectedLead(lead);
-                                            setReassignTargetId(
-                                              lead.assignedToId?._id ||
-                                                lead.assignedToId ||
-                                                "",
-                                            );
-                                            setShowReassignModal(true);
-                                            setActiveMenuLeadId(null);
-                                          }}
-                                          className="w-full text-left flex items-center gap-2 px-3 py-1.5 text-slate-700 hover:bg-slate-50"
-                                        >
-                                          <UserCheck className="w-3.5 h-3.5 text-slate-400" />
-                                          Reassign Lead
-                                        </button>
-                                      )}
+                                      <button
+                                        onClick={() => {
+                                          setSelectedLead(lead);
+                                          setReassignTargetId(
+                                            isManagerOrAdmin
+                                              ? lead.assignedToId?._id ||
+                                                  lead.assignedToId ||
+                                                  ""
+                                              : "",
+                                          );
+                                          setShowReassignModal(true);
+                                          setActiveMenuLeadId(null);
+                                        }}
+                                        className="w-full text-left flex items-center gap-2 px-3 py-1.5 text-slate-700 hover:bg-slate-50"
+                                      >
+                                        <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                                        {isManagerOrAdmin
+                                          ? "Reassign Lead"
+                                          : "Transfer Lead"}
+                                      </button>
                                     </div>
                                   )}
                                 </div>
@@ -3676,25 +3705,27 @@ export default function LeadsDashboardPage() {
                                             <Edit className="w-3.5 h-3.5 text-slate-400" />
                                             Quick Edit Details
                                           </button>
-                                          {isManagerOrAdmin && (
-                                            <button
-                                              type="button"
-                                              onClick={() => {
-                                                setSelectedLead(lead);
-                                                setReassignTargetId(
-                                                  lead.assignedToId?._id ||
-                                                    lead.assignedToId ||
-                                                    "",
-                                                );
-                                                setShowReassignModal(true);
-                                                setActiveMenuLeadId(null);
-                                              }}
-                                              className="w-full text-left flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 font-medium"
-                                            >
-                                              <UserCheck className="w-3.5 h-3.5 text-slate-400" />
-                                              Reassign Lead
-                                            </button>
-                                          )}
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setSelectedLead(lead);
+                                              setReassignTargetId(
+                                                isManagerOrAdmin
+                                                  ? lead.assignedToId?._id ||
+                                                      lead.assignedToId ||
+                                                      ""
+                                                  : "",
+                                              );
+                                              setShowReassignModal(true);
+                                              setActiveMenuLeadId(null);
+                                            }}
+                                            className="w-full text-left flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 font-medium"
+                                          >
+                                            <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                                            {isManagerOrAdmin
+                                              ? "Reassign Lead"
+                                              : "Transfer Lead"}
+                                          </button>
                                         </div>
                                       )}
                                     </div>
@@ -4615,14 +4646,14 @@ export default function LeadsDashboardPage() {
         </div>
       )}
 
-      {/* REASSIGN LEAD MODAL (Manager / Admin Only) */}
-      {showReassignModal && selectedLead && isManagerOrAdmin && (
+      {/* REASSIGN / TRANSFER LEAD MODAL */}
+      {showReassignModal && selectedLead && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl animate-scale-up">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <UserCheck className="w-4 h-4 text-indigo-600" />
-                Reassign Lead
+                {isManagerOrAdmin ? "Reassign Lead" : "Transfer Lead"}
               </h3>
               <button
                 onClick={() => setShowReassignModal(false)}
@@ -4647,14 +4678,24 @@ export default function LeadsDashboardPage() {
                 <span className="text-[11px] text-slate-500 block mt-1">
                   Currently Assigned To:{" "}
                   <strong className="text-slate-700">
-                    {selectedLead.assignedToId?.name || "Tanya"}
+                    {selectedLead.assignedToId?.name || "Unassigned"}
                   </strong>
                 </span>
               </div>
 
+              {!isManagerOrAdmin && (
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                  This lead will move to the selected salesperson&apos;s{" "}
+                  <strong>Lead Inbox</strong> as a <strong>NEW</strong> lead and
+                  will no longer appear in your list.
+                </div>
+              )}
+
               <div>
                 <label className="text-slate-700 font-semibold block mb-1">
-                  Assign To Executive *
+                  {isManagerOrAdmin
+                    ? "Assign To Executive *"
+                    : "Transfer To Salesperson *"}
                 </label>
                 <select
                   required
@@ -4674,6 +4715,17 @@ export default function LeadsDashboardPage() {
                         r === "customer"
                       )
                         return false;
+                      if (
+                        !isManagerOrAdmin &&
+                        String(u._id) ===
+                          String(
+                            selectedLead.assignedToId?._id ||
+                              selectedLead.assignedToId ||
+                              "",
+                          )
+                      ) {
+                        return false;
+                      }
                       return r === "sales" || r === "employee";
                     })
                     .map((u) => (
@@ -4686,7 +4738,9 @@ export default function LeadsDashboardPage() {
 
               <div>
                 <label className="text-slate-700 font-semibold block mb-1">
-                  Reassignment Note (Optional)
+                  {isManagerOrAdmin
+                    ? "Reassignment Note (Optional)"
+                    : "Transfer Note (Optional)"}
                 </label>
                 <textarea
                   rows={2}
@@ -4709,7 +4763,9 @@ export default function LeadsDashboardPage() {
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md shadow-indigo-600/20 cursor-pointer"
                 >
-                  Confirm Reassignment
+                  {isManagerOrAdmin
+                    ? "Confirm Reassignment"
+                    : "Confirm Transfer"}
                 </button>
               </div>
             </form>

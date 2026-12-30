@@ -465,7 +465,15 @@ export default function LeadInboxPage() {
                           {createdLabel ? ` • ${createdLabel}` : ""}
                         </span>
                         <span className="flex items-center gap-1.5">
-                          <span>{lead.source === "DATA_OPERATOR" ? "Data Operator" : lead.source || "Assigned"}</span>
+                          {lead.assignedById?.name &&
+                          String(lead.assignedById?._id || lead.assignedById) !==
+                            String(lead.createdById?._id || lead.createdById) ? (
+                            <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">
+                              From {lead.assignedById.name}
+                            </span>
+                          ) : (
+                            <span>{lead.source === "DATA_OPERATOR" ? "Data Operator" : lead.source || "Assigned"}</span>
+                          )}
                           {lead.priority === "URGENT" && (
                             <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-800 font-semibold">
                               Urgent
